@@ -45,7 +45,7 @@ namespace AutoHotKeyTrigger.ProfileManager.Templates
                 ImGui.Text(AhkText.T("template.player", "Player"));
                 ImGui.SameLine();
                 ImGui.SetNextItemWidth(ImGui.GetFontSize() * 4);
-                ImGuiHelper.IEnumerableComboBox("##StatusEffectOperator", SupportedOperatorTypes, ref selectedOperator);
+                AhkText.OperatorComboBox("##StatusEffectOperator", SupportedOperatorTypes, ref selectedOperator);
                 ImGui.SameLine();
                 ImGui.SetNextItemWidth(ImGui.GetFontSize() * 8);
                 ImGui.InputText(AhkText.Label("template.debuff", "(de)buff", "StatusEffectBuff"), ref buffId, 200);
@@ -58,7 +58,7 @@ namespace AutoHotKeyTrigger.ProfileManager.Templates
                 ImGui.InputText(AhkText.Label("template.with", "with", "StatusEffectWith"), ref buffId, 200);
                 HelpBox();
                 ImGui.SameLine();
-                ImGuiHelper.IEnumerableComboBox("##StatusEffectOperator", SupportedOperatorTypes, ref selectedOperator);
+                AhkText.OperatorComboBox("##StatusEffectOperator", SupportedOperatorTypes, ref selectedOperator);
                 ImGui.SameLine();
                 ImGui.InputFloat("##threshold", ref threshold);
                 ImGui.SameLine();
