@@ -262,7 +262,7 @@
                 ImGui.SliderFloat(PluginText.T("atlas.graph_y_offset", "Graph Y-Offset"), ref Settings.AtlasGraphOffsetY, -200f, 200f);
             }
 
-            if (ImGui.TreeNode("Uncharted Waters"))
+            if (ImGui.TreeNode(PluginText.T("atlas.uncharted_waters", "Uncharted Waters")))
             {
                 ImGui.Checkbox(PluginText.T("atlas.highlight_hovered_leylines", "Highlight hovered ship leylines"), ref Settings.ShowUnchartedLeylines);
                 ImGuiHelper.ToolTip("Highlights the atlas nodes and connections revealed by the hovered Uncharted Waters ship.");
@@ -284,7 +284,7 @@
             ImGuiHelper.ToolTip(L("atlas.show_hideout_window_hint", "Groups loaded player hideouts by reward. Select a hideout to draw a route from the nearest accessible map."));
             ImGui.Checkbox(Loc.Label("atlas.show_hideout_labels", "Show reward labels on hideouts", "Atlas2HideoutLabels"), ref Settings.ShowHideoutRewardLabels);
 
-            if (ImGui.TreeNode("Ritual Atlas Line"))
+            if (ImGui.TreeNode(PluginText.T("atlas.ritual_atlas_line", "Ritual Atlas Line")))
             {
                 ImGui.Checkbox(PluginText.T("atlas.predict_ritual_mods", "Predict Ritual mods"), ref Settings.ShowRitualPrediction);
                 ImGuiHelper.ToolTip("Predicts the deterministic Rite modifiers for eligible Ritual-line routes.");
@@ -295,7 +295,7 @@
                 ImGui.TreePop();
             }
 
-            ImGui.SeparatorText("Layout Settings");
+            ImGui.SeparatorText(PluginText.T("atlas.layout_settings", "Layout Settings"));
             var nudge = Settings.AnchorNudge;
             if (ImGui.SliderFloat2(PluginText.T("atlas.layout_nudge", "Layout Nudge (px)"), ref nudge, -60f, 60f))
                 Settings.AnchorNudge = nudge;
@@ -365,13 +365,13 @@
                         if (ImGui.BeginPopupModal($"RenamePopup##{i}", ImGuiWindowFlags.AlwaysAutoResize))
                         {
                             ImGui.InputText(PluginText.T("atlas.new_name", "New Name"), ref NewGroupName, 256);
-                            if (ImGui.Button("OK"))
+                            if (ImGui.Button(PluginText.T("atlas.ok", "OK")))
                             {
                                 mapGroup.Name = NewGroupName;
                                 ImGui.CloseCurrentPopup();
                             }
                             ImGui.SameLine();
-                            if (ImGui.Button("Cancel"))
+                            if (ImGui.Button(PluginText.T("atlas.cancel", "Cancel")))
                             {
                                 ImGui.CloseCurrentPopup();
                             }
