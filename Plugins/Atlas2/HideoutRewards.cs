@@ -94,13 +94,16 @@ namespace Atlas2
 
         private void DrawHideoutWindow()
         {
-            ImGui.SetNextWindowSize(new Vector2(440, 360), ImGuiCond.FirstUseEver);
+            ImGui.SetNextWindowSize(new Vector2(680, 520), ImGuiCond.FirstUseEver);
             if (!ImGui.Begin(Loc.Title("atlas.hideout_title", "Hideout rewards", "Atlas2HideoutRewards"),
                 ref Settings.ShowHideoutRewardsWindow))
             {
                 ImGui.End();
                 return;
             }
+
+            // Make reward names and table contents easier to read in the dedicated window.
+            ImGui.SetWindowFontScale(1.2f);
 
             var clear = L("atlas.hideout_clear_route", "Clear route");
             ImGui.SetNextItemWidth(MathF.Max(80f, ImGui.GetContentRegionAvail().X - ImGui.CalcTextSize(clear).X - 24f));
