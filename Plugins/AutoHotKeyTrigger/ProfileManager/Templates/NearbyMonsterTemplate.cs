@@ -53,12 +53,12 @@ namespace AutoHotKeyTrigger.ProfileManager.Templates
                 ImGui.Text(AhkText.T("template.near_them_of", "near them of"));
                 ImGui.SameLine();
                 ImGui.SetNextItemWidth(ImGui.GetFontSize() * 10);
-                if (ImGui.BeginCombo(AhkText.Label("template.rarity", "rarity", "nearby_monster_template"), $"{selectedRarity}"))
+                if (ImGui.BeginCombo(AhkText.Label("template.rarity", "rarity", "nearby_monster_template"), AhkText.EnumLabel(selectedRarity)))
                 {
                     foreach (var rarity in Enum.GetValues<MonsterRarity>())
                     {
                         var IsSelected = selectedRarity.HasFlag(rarity);
-                        if (ImGui.Checkbox($"{rarity}", ref IsSelected))
+                        if (ImGui.Checkbox(AhkText.EnumLabel(rarity), ref IsSelected))
                         {
                             if (IsSelected)
                             {
@@ -79,7 +79,7 @@ namespace AutoHotKeyTrigger.ProfileManager.Templates
             ImGui.Text(AhkText.T("template.in", "in"));
             ImGui.SameLine();
             ImGui.SetNextItemWidth(ImGui.GetFontSize() * 8);
-            ImGuiHelper.EnumComboBox(".##NearbyZoneSelector", ref zones);
+            AhkText.EnumComboBox(".##NearbyZoneSelector", ref zones);
 
             if (ImGui.Button(AhkText.Label("button.add", "Add", "NearbyMonsterAdd")))
             {
