@@ -39,7 +39,7 @@ namespace AutoHotKeyTrigger.ProfileManager.Templates
             ImGui.Text(AhkText.T("template.player", "Player"));
             ImGui.SameLine();
             ImGui.SetNextItemWidth(ImGui.GetFontSize() * 8);
-            ImGuiHelper.EnumComboBox(AhkText.Label("template.is", "is", "VitalSelector"), ref vitalType);
+            AhkText.EnumComboBox(AhkText.Label("template.is", "is", "VitalSelector"), ref vitalType);
             ImGui.SameLine();
             ImGui.SetNextItemWidth(ImGui.GetFontSize() * 3);
             AhkText.OperatorComboBox("##VitalOperator", SupportedOperatorTypes, ref selectedOperator);
