@@ -40,7 +40,7 @@ namespace AutoHotKeyTrigger.ProfileManager.Templates
             ImGui.PushItemWidth(ImGui.GetFontSize() * 3);
             ImGui.DragInt(AhkText.Label("template.has", "has", "FlaskChargesFlaskSlot"), ref flaskSlot, 0.02f, 1, 2);
             ImGui.SameLine();
-            ImGuiHelper.IEnumerableComboBox("##FlaskChargesOperator", SupportedOperatorTypes, ref selectedOperator);
+            AhkText.OperatorComboBox("##FlaskChargesOperator", SupportedOperatorTypes, ref selectedOperator);
             ImGui.SameLine();
             ImGui.DragInt(AhkText.Label("template.charges", "charges", "FlaskChargesFlaskCharge"), ref flaskCharges, 0.1f, 2, 80);
             ImGui.PopItemWidth();
