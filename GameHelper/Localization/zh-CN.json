@@ -239,5 +239,11 @@
   "settings.plugin.updates.update_failed": "无法将 {0} 更新到 {1}",
   "settings.plugin.updates.url": "输入 GitHub 仓库 URL，例如 https://github.com/owner/repo。",
   "settings.tabs.plugins_with_updates": "插件（{0} 项更新）",
-  "settings.tools.offset_helper": "偏移辅助工具（OH）"
+  "settings.tools.offset_helper": "偏移辅助工具（OH）",
+  "settings.plugin.error.invalid_name": "插件名称无效，或该名称属于内置插件。",
+  "settings.plugin.error.wrong_assembly": "此插件文件夹属于另一个程序集。",
+  "settings.plugin.error.wrong_repository": "已安装的插件关联到了另一个 GitHub 仓库。",
+  "settings.plugin.error.reload_failed": "无法加载替换后的插件。",
+  "settings.plugin.error.version_changed": "已安装版本发生变化或当前已是最新版本。请重新检查更新。",
+  "settings.plugin.error.name_in_use": "另一个已加载的插件正在使用此名称。"
 }
