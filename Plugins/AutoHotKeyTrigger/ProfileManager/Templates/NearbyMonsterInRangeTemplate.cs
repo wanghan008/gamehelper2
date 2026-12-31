@@ -57,7 +57,7 @@ namespace AutoHotKeyTrigger.ProfileManager.Templates
             ImGui.Text(AhkText.T("template.player_has", "Player has"));
             ImGui.SameLine();
             ImGui.SetNextItemWidth(ImGui.GetFontSize() * 3);
-            ImGuiHelper.IEnumerableComboBox("##NearbyMonsterInRangeOperator", SupportedOperatorTypes, ref selectedOperator);
+            AhkText.OperatorComboBox("##NearbyMonsterInRangeOperator", SupportedOperatorTypes, ref selectedOperator);
             ImGui.SameLine();
             ImGui.SetNextItemWidth(ImGui.GetFontSize() * 5);
             ImGui.InputInt("##NearbyMonsterInRangeCounter", ref counter);
