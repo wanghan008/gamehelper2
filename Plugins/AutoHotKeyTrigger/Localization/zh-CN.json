@@ -145,5 +145,21 @@
   "enum.MonsterRarity.Rare": "稀有",
   "enum.MonsterRarity.Unique": "传奇",
   "enum.MonsterRarity.Any": "全部稀有度",
-  "enum.MonsterRarity.AtLeastRare": "稀有及以上"
+  "enum.MonsterRarity.AtLeastRare": "稀有及以上",
+  "template.ailment_group.Bleeding Or Corruption": "流血或腐化之血",
+  "template.ailment_group.Bleeding": "流血",
+  "template.ailment_group.Corruption": "腐化之血",
+  "template.ailment_group.Frozen Or Chilled": "冰冻或冰缓",
+  "template.ailment_group.Frozen": "冰冻",
+  "template.ailment_group.Chilled": "冰缓",
+  "template.ailment_group.Poisoned": "中毒",
+  "template.ailment_group.Burning": "点燃 / 燃烧",
+  "template.ailment_group.Shocked": "感电",
+  "template.ailment_group.Cursed": "诅咒",
+  "template.ailment_group.Unable To Recover": "无法回复",
+  "template.ailment_group.Exposed": "抗性曝露",
+  "template.monster_count_type.Damageable": "可受伤怪物",
+  "template.monster_count_type.Undamageable": "不可受伤怪物",
+  "template.monster_count_type.Any (damageable or not)": "所有怪物（不区分是否可受伤）",
+  "template.monster_count_type.Corpses (dead)": "尸体（已死亡怪物）"
 }
