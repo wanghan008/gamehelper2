@@ -51,5 +51,10 @@
   "atlas.add_map_group": "添加地图分组",
   "atlas.background_color": "背景颜色",
   "atlas.font_color": "字体颜色",
-  "atlas.new_name": "新名称"
+  "atlas.new_name": "新名称",
+  "atlas.uncharted_waters": "未探索海域",
+  "atlas.ritual_atlas_line": "祭祀地图线路",
+  "atlas.layout_settings": "布局设置",
+  "atlas.ok": "确定",
+  "atlas.cancel": "取消"
 }
