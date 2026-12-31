@@ -94,9 +94,11 @@ namespace Atlas2
 
         private void DrawHideoutWindow()
         {
+            // Keep the window freely resizable while preventing it from becoming unusably small.
             ImGui.SetNextWindowSize(new Vector2(680, 520), ImGuiCond.FirstUseEver);
+            ImGui.SetNextWindowSizeConstraints(new Vector2(420, 300), new Vector2(1600, 1200));
             if (!ImGui.Begin(Loc.Title("atlas.hideout_title", "Hideout rewards", "Atlas2HideoutRewards"),
-                ref Settings.ShowHideoutRewardsWindow))
+                ref Settings.ShowHideoutRewardsWindow, ImGuiWindowFlags.None))
             {
                 ImGui.End();
                 return;
