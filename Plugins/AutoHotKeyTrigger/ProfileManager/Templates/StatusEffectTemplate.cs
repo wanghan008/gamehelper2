@@ -62,7 +62,7 @@ namespace AutoHotKeyTrigger.ProfileManager.Templates
                 ImGui.SameLine();
                 ImGui.InputFloat("##threshold", ref threshold);
                 ImGui.SameLine();
-                ImGuiHelper.EnumComboBox("##checkType", ref checkType);
+                AhkText.EnumComboBox("##checkType", ref checkType);
                 ImGuiHelper.ToolTip(AhkText.F("template.status_compare.tooltip", "What to compare. {0} ranges from " +
                     $"0 to 100, 0 being buff will expire imminently and 100 meaning " +
                     $"it was just applied", StatusEffectCheckType.PercentTimeLeft));
