@@ -64,7 +64,7 @@ namespace AutoHotKeyTrigger.ProfileManager.Templates
 
             ImGui.SameLine();
             ImGui.SetNextItemWidth(ImGui.GetFontSize() * 14);
-            ImGuiHelper.IEnumerableComboBox("##NearbyMonsterInRangeCountType", CountTypes.Keys, ref selectedCountType);
+            AhkText.LocalizedComboBox("##NearbyMonsterInRangeCountType", CountTypes.Keys, ref selectedCountType, "template.monster_count_type.");
             ImGui.SameLine();
             ImGui.Text(AhkText.T("template.monsters_of", "monsters of"));
 
