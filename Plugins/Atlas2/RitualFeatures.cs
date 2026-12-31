@@ -760,7 +760,7 @@ namespace Atlas2
             "+Monster Packs" => "额外一组荒林怪物",
             "+Favours" => "恩惠数量 +20%",
             "Very Rare Unique" => "极稀有传奇物品",
-            "Mageblood" => "薛朗的护身长袍（Mageblood）",
+            "Mageblood" => "魔血腰带（Mageblood）",
             "Headhunter" => "猎首",
             "Kalandra's Touch" => "卡兰德之触",
             "Queen of the Forest" => "森林之后",
