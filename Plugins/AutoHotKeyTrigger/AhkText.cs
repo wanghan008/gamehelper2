@@ -23,23 +23,23 @@ namespace AutoHotKeyTrigger
         internal static string Title(string key, string fallback, string id) =>
             Current?.Title(key, fallback, id) ?? $"{fallback}###{id}";
 
-        internal static string EnumLabel<T>(T value) where T : struct, Enum
+        internal static string EnumLabel<TEnum>(TEnum value) where TEnum : struct, Enum
         {
             var raw = value.ToString();
-            var keyPrefix = $"enum.{typeof(T).Name}.";
+            var keyPrefix = $"enum.{typeof(TEnum).Name}.";
             return raw.Contains(", ")
                 ? string.Join("、", raw.Split(", ").Select(part => T(keyPrefix + part, part)))
                 : T(keyPrefix + raw, raw);
         }
 
-        internal static bool EnumComboBox<T>(string label, ref T selected) where T : struct, Enum
+        internal static bool EnumComboBox<TEnum>(string label, ref TEnum selected) where TEnum : struct, Enum
         {
             var changed = false;
             if (ImGui.BeginCombo(label, EnumLabel(selected)))
             {
-                foreach (var value in Enum.GetValues<T>())
+                foreach (var value in Enum.GetValues<TEnum>())
                 {
-                    var isSelected = EqualityComparer<T>.Default.Equals(value, selected);
+                    var isSelected = EqualityComparer<TEnum>.Default.Equals(value, selected);
                     if (ImGui.Selectable(EnumLabel(value), isSelected))
                     {
                         selected = value;
