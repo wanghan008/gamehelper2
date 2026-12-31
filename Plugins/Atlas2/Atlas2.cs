@@ -535,6 +535,7 @@
                 foreach (var nd in nodeCache)
                 {
                     var mapName = nd.MapName;
+                    var displayMapName = TranslateAtlasTarget(mapName);
 
                     if (string.IsNullOrWhiteSpace(mapName))
                         continue;
@@ -575,7 +576,7 @@
                     if (nodeUi == null)
                         continue;
 
-                    var textSize = ImGui.CalcTextSize(mapName);
+                    var textSize = ImGui.CalcTextSize(displayMapName);
                     var nodeCenter = nodeUi.Position + nodeUi.Size * 0.5f;
                     Vector2 drawPosition = nodeCenter - textSize * 0.5f + Settings.AnchorNudge;
 
@@ -614,7 +615,7 @@
                                     labels = new List<(string Text, uint Color)>();
                                     routeLabels[edge] = labels;
                                 }
-                                labels.Add(($"{mapName} ({hops})", routeColor));
+                                labels.Add(($"{displayMapName} ({hops})", routeColor));
                             }
                         }
                         }
@@ -667,7 +668,7 @@
                     }
 
                     drawList.AddRectFilled(bgPos, bgPos + bgSize, ImGuiHelper.Color(backgroundColor), rounding);
-                    drawList.AddText(drawPosition, ImGuiHelper.Color(fontColor), mapName);
+                    drawList.AddText(drawPosition, ImGuiHelper.Color(fontColor), displayMapName);
 
                     if (Settings.ShowNodeIndex)
                     {
@@ -1653,6 +1654,12 @@
             "Hive Colony" => PluginText.T("atlas.map.hive_colony", "Hive Colony"),
             "The Well of Souls" => PluginText.T("atlas.map.well_of_souls", "The Well of Souls"),
             "Vaal Ruins" => PluginText.T("atlas.map.vaal_ruins", "Vaal Ruins"),
+            "Ruins of Kingsmarch" => "金市遗迹",
+            "Moor of Fallen Skies" => "陨天荒原",
+            "Fallen Star" => "陨落之星",
+            "Obscure Island" => "隐秘岛屿",
+            "Mournful Cliffside" => "悲泣峭壁",
+            "Secluded Temple" => "隐秘神殿",
             _ => target
         };
 
