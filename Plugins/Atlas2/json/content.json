@@ -1,122 +1,17 @@
 {
-  "PowerfulMapBoss": {
-    "Label": "Map Boss",
-    "Abbrev": "B",
-    "BackgroundColor": [ 0.6, 0.6, 0.3, 0.9 ],
-    "FontColor": [ 0.0, 0.0, 0.0, 1.0 ],
-    "IsFlag": true,
-    "Show": true
-  },
-  "DeadlyMapBoss": {
-    "Label": "Deadly Map Boss",
-    "Abbrev": "DB",
-    "BackgroundColor": [ 0.9, 0.0, 0.0, 0.9 ],
-    "FontColor": [ 1.0, 1.0, 1.0, 1.0 ],
-    "IsFlag": true,
-    "Show": true
-  },
-  "PinnacleMapBoss": {
-    "Label": "Pinnacle Map Boss",
-    "Abbrev": "PB",
-    "BackgroundColor": [ 0.53, 0.19, 0.83, 0.95 ],
-    "FontColor": [ 1.0, 1.0, 1.0, 1.0 ],
-    "IsFlag": true,
-    "Show": true
-  },
-  "+1": {
-    "Label": "Irradiated",
-    "Abbrev": "+1",
-    "BackgroundColor": [ 0.8, 0.7, 0.2, 0.9 ],
-    "FontColor": [ 0.0, 0.0, 0.0, 1.0 ],
-    "IsFlag": true,
-    "Show": true
-  },
-  "ContainsAbyss": {
-    "Label": "Abyssal",
-    "Abbrev": "A",
-    "BackgroundColor": [ 0.0, 0.9, 0.0, 0.9 ],
-    "FontColor": [ 0.0, 0.0, 0.0, 1.0 ],
-    "IsFlag": true,
-    "Show": true
-  },
-  "ContainsBreach": {
-    "Label": "Breach",
-    "Abbrev": "Br",
-    "BackgroundColor": [ 0.6, 0.0, 0.8, 0.9 ],
-    "FontColor": [ 1.0, 1.0, 1.0, 1.0 ],
-    "IsFlag": true,
-    "Show": true
-  },
-  "ContainsDelirium": {
-    "Label": "Delirium",
-    "Abbrev": "D",
-    "BackgroundColor": [ 0.0, 0.3, 0.7, 0.9 ],
-    "FontColor": [ 1.0, 1.0, 1.0, 1.0 ],
-    "IsFlag": true,
-    "Show": true
-  },
-  "ContainsExpedition": {
-    "Label": "Expedition",
-    "Abbrev": "E",
-    "BackgroundColor": [ 0.1, 0.6, 0.7, 0.9 ],
-    "FontColor": [ 1.0, 1.0, 1.0, 1.0 ],
-    "IsFlag": true,
-    "Show": true
-  },
-  "ContainsRitual": {
-    "Label": "Ritual",
-    "Abbrev": "R",
-    "BackgroundColor": [ 0.7, 0.0, 0.0, 0.9 ],
-    "FontColor": [ 1.0, 1.0, 1.0, 1.0 ],
-    "IsFlag": true,
-    "Show": true
-  },
-  "CoalescedCorruption": {
-    "Label": "Corruption",
-    "Abbrev": "C",
-    "BackgroundColor": [ 0.5, 0.0, 0.0, 0.9 ],
-    "FontColor": [ 1.0, 0.8, 0.8, 1.0 ],
-    "IsFlag": true,
-    "Show": true
-  },
-  "Corrupted Boss": {
-    "Label": "Corrupted Nexus",
-    "Abbrev": "CN",
-    "BackgroundColor": [ 0.9, 0.2, 0.2, 0.9 ],
-    "FontColor": [ 1.0, 1.0, 1.0, 1.0 ],
-    "IsFlag": true,
-    "Show": true
-  },
-  "Cleansed": {
-    "Label": "Cleansed",
-    "Abbrev": "CL",
-    "BackgroundColor": [ 0.0, 0.7, 0.9, 0.9 ],
-    "FontColor": [ 1.0, 1.0, 1.0, 1.0 ],
-    "IsFlag": true,
-    "Show": true
-  },
-  "ContainsUniqueMap": {
-    "Label": "Unique Map",
-    "Abbrev": "U",
-    "BackgroundColor": [ 1.0, 0.5, 0.0, 0.9 ],
-    "FontColor": [ 0.0, 0.0, 0.0, 1.0 ],
-    "IsFlag": true,
-    "Show": true
-  },
-  "ContainsHideout": {
-    "Label": "Hideout",
-    "Abbrev": "H",
-    "BackgroundColor": [ 0.0, 0.6, 0.3, 0.9 ],
-    "FontColor": [ 1.0, 1.0, 1.0, 1.0 ],
-    "IsFlag": true,
-    "Show": true
-  },
-  "ContainsWanderingTrader": {
-    "Label": "Wandering Trader",
-    "Abbrev": "WT",
-    "BackgroundColor": [ 0.8, 0.8, 0.0, 0.9 ],
-    "FontColor": [ 0.0, 0.0, 0.0, 1.0 ],
-    "IsFlag": true,
-    "Show": true
-  }
+  "PowerfulMapBoss": { "Label": "地图首领", "Abbrev": "首领", "BackgroundColor": [ 0.6, 0.6, 0.3, 0.9 ], "FontColor": [ 0.0, 0.0, 0.0, 1.0 ], "IsFlag": true, "Show": true },
+  "DeadlyMapBoss": { "Label": "致命地图首领", "Abbrev": "危首", "BackgroundColor": [ 0.9, 0.0, 0.0, 0.9 ], "FontColor": [ 1.0, 1.0, 1.0, 1.0 ], "IsFlag": true, "Show": true },
+  "PinnacleMapBoss": { "Label": "巅峰地图首领", "Abbrev": "巅峰", "BackgroundColor": [ 0.53, 0.19, 0.83, 0.95 ], "FontColor": [ 1.0, 1.0, 1.0, 1.0 ], "IsFlag": true, "Show": true },
+  "+1": { "Label": "辐射等级 +1", "Abbrev": "+1", "BackgroundColor": [ 0.8, 0.7, 0.2, 0.9 ], "FontColor": [ 0.0, 0.0, 0.0, 1.0 ], "IsFlag": true, "Show": true },
+  "ContainsAbyss": { "Label": "深渊", "Abbrev": "深渊", "BackgroundColor": [ 0.0, 0.9, 0.0, 0.9 ], "FontColor": [ 0.0, 0.0, 0.0, 1.0 ], "IsFlag": true, "Show": true },
+  "ContainsBreach": { "Label": "裂隙", "Abbrev": "裂隙", "BackgroundColor": [ 0.6, 0.0, 0.8, 0.9 ], "FontColor": [ 1.0, 1.0, 1.0, 1.0 ], "IsFlag": true, "Show": true },
+  "ContainsDelirium": { "Label": " delirium", "Abbrev": "迷雾", "BackgroundColor": [ 0.0, 0.3, 0.7, 0.9 ], "FontColor": [ 1.0, 1.0, 1.0, 1.0 ], "IsFlag": true, "Show": true },
+  "ContainsExpedition": { "Label": "远征", "Abbrev": "远征", "BackgroundColor": [ 0.1, 0.6, 0.7, 0.9 ], "FontColor": [ 1.0, 1.0, 1.0, 1.0 ], "IsFlag": true, "Show": true },
+  "ContainsRitual": { "Label": "祭祀", "Abbrev": "祭祀", "BackgroundColor": [ 0.7, 0.0, 0.0, 0.9 ], "FontColor": [ 1.0, 1.0, 1.0, 1.0 ], "IsFlag": true, "Show": true },
+  "CoalescedCorruption": { "Label": "腐化", "Abbrev": "腐化", "BackgroundColor": [ 0.5, 0.0, 0.0, 0.9 ], "FontColor": [ 1.0, 0.8, 0.8, 1.0 ], "IsFlag": true, "Show": true },
+  "Corrupted Boss": { "Label": "腐化核心首领", "Abbrev": "腐核", "BackgroundColor": [ 0.9, 0.2, 0.2, 0.9 ], "FontColor": [ 1.0, 1.0, 1.0, 1.0 ], "IsFlag": true, "Show": true },
+  "Cleansed": { "Label": "已净化", "Abbrev": "净化", "BackgroundColor": [ 0.0, 0.7, 0.9, 0.9 ], "FontColor": [ 1.0, 1.0, 1.0, 1.0 ], "IsFlag": true, "Show": true },
+  "ContainsUniqueMap": { "Label": "传奇地图", "Abbrev": "传奇", "BackgroundColor": [ 1.0, 0.5, 0.0, 0.9 ], "FontColor": [ 0.0, 0.0, 0.0, 1.0 ], "IsFlag": true, "Show": true },
+  "ContainsHideout": { "Label": "藏身处", "Abbrev": "藏身", "BackgroundColor": [ 0.0, 0.6, 0.3, 0.9 ], "FontColor": [ 1.0, 1.0, 1.0, 1.0 ], "IsFlag": true, "Show": true },
+  "ContainsWanderingTrader": { "Label": "流浪商人", "Abbrev": "商人", "BackgroundColor": [ 0.8, 0.8, 0.0, 0.9 ], "FontColor": [ 0.0, 0.0, 0.0, 1.0 ], "IsFlag": true, "Show": true }
 }
