@@ -1035,7 +1035,7 @@ namespace Atlas2
                 {
                     keySb.Append(g.X).Append(',').Append(g.Y).Append('|');
                     if (nameSb.Length > 0) nameSb.Append("  >  ");
-                    nameSb.Append(ritualGridNames.TryGetValue(g, out var nm) ? nm : "???");
+                    nameSb.Append(ritualGridNames.TryGetValue(g, out var nm) ? TranslateAtlasTarget(nm) : "???");
                 }
 
                 var shorts = new List<string>(mods.Count);
