@@ -1,6 +1,9 @@
 namespace AutoHotKeyTrigger
 {
+    using System;
+    using System.Collections.Generic;
     using System.Globalization;
+    using System.Linq;
     using GameHelper.Localization;
     using ImGuiNET;
 
@@ -19,6 +22,38 @@ namespace AutoHotKeyTrigger
 
         internal static string Title(string key, string fallback, string id) =>
             Current?.Title(key, fallback, id) ?? $"{fallback}###{id}";
+
+        internal static string EnumLabel<T>(T value) where T : struct, Enum
+        {
+            var raw = value.ToString();
+            var keyPrefix = $"enum.{typeof(T).Name}.";
+            return raw.Contains(", ")
+                ? string.Join("、", raw.Split(", ").Select(part => T(keyPrefix + part, part)))
+                : T(keyPrefix + raw, raw);
+        }
+
+        internal static bool EnumComboBox<T>(string label, ref T selected) where T : struct, Enum
+        {
+            var changed = false;
+            if (ImGui.BeginCombo(label, EnumLabel(selected)))
+            {
+                foreach (var value in Enum.GetValues<T>())
+                {
+                    var isSelected = EqualityComparer<T>.Default.Equals(value, selected);
+                    if (ImGui.Selectable(EnumLabel(value), isSelected))
+                    {
+                        selected = value;
+                        changed = true;
+                    }
+
+                    if (isSelected) ImGui.SetItemDefaultFocus();
+                }
+
+                ImGui.EndCombo();
+            }
+
+            return changed;
+        }
 
         internal static bool OperatorComboBox(string label, System.Collections.Generic.IEnumerable<string> values, ref string selected)
         {
