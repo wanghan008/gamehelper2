@@ -74,5 +74,18 @@
   "atlas.add_map": "添加地图",
   "atlas.delete_category": "删除分类",
   "atlas.new_category_hint": "新分类名称",
-  "atlas.add_category": "添加分类"
+  "atlas.add_category": "添加分类",
+  "atlas.ritual_weights": "奖励权重",
+  "atlas.ritual_weights_hint": "规划器会按路线中预测奖励的权重总和排序，权重越高越靠前。0 表示不调整；负数会降低路线排名。",
+  "atlas.weights_reward_col": "奖励",
+  "atlas.weights_weight_col": "权重",
+  "atlas.planner_filter_hint": "按目标奖励筛选（匹配任意一项即可显示路线）…",
+  "atlas.planner_clear": "清除",
+  "atlas.planner_start": "起点：",
+  "atlas.planner_starts": "可能的起点：",
+  "atlas.planner_shown": "已显示：",
+  "atlas.planner_of": "共",
+  "atlas.planner_chains": "条路线：",
+  "atlas.planner_capped": "已达到显示上限",
+  "atlas.planner_title": "国王之首奖励规划器"
 }
