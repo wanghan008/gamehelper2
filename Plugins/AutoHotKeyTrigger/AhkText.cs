@@ -55,6 +55,30 @@ namespace AutoHotKeyTrigger
             return changed;
         }
 
+        internal static bool LocalizedComboBox(string label, System.Collections.Generic.IEnumerable<string> values, ref string selected, string keyPrefix)
+        {
+            string Display(string value) => T(keyPrefix + value, value);
+            var changed = false;
+            if (ImGui.BeginCombo(label, Display(selected)))
+            {
+                foreach (var value in values)
+                {
+                    var isSelected = value == selected;
+                    if (ImGui.Selectable(Display(value), isSelected))
+                    {
+                        selected = value;
+                        changed = true;
+                    }
+
+                    if (isSelected) ImGui.SetItemDefaultFocus();
+                }
+
+                ImGui.EndCombo();
+            }
+
+            return changed;
+        }
+
         internal static bool OperatorComboBox(string label, System.Collections.Generic.IEnumerable<string> values, ref string selected)
         {
             string Display(string value) => value switch
