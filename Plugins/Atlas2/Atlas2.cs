@@ -1606,7 +1606,7 @@
             ImGui.Text(label);
         }
 
-        private static string TranslateAtlasCategory(MapGroupSettings category)
+        private string TranslateAtlasCategory(MapGroupSettings category)
         {
             if (category == null) return string.Empty;
             return category.BuiltInKey switch
@@ -1631,7 +1631,7 @@
             };
         }
 
-        private static string TranslateAtlasTarget(string target) => target switch
+        private string TranslateAtlasTarget(string target) => target switch
         {
             "Current search query" => PluginText.T("atlas.target.current_search", "Current search query"),
             "Corrupted Nexus content" => PluginText.T("atlas.target.corrupted_nexus", "Corrupted Nexus content"),
