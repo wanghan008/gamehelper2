@@ -1,0 +1,78 @@
+name: Windows x64 Build and ZIP
+
+on:
+  push:
+    branches:
+      - main
+      - "i18n/**"
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build and package Windows x64
+    runs-on: windows-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Install .NET 10 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Show SDK information
+        run: dotnet --info
+
+      - name: Restore dependencies
+        run: dotnet restore GameOverlay.sln
+
+      - name: Build Release
+        run: dotnet build GameOverlay.sln --configuration Release --no-restore
+
+      - name: Verify build output
+        shell: pwsh
+        run: |
+          $output = Join-Path $env:GITHUB_WORKSPACE "GameHelper/bin/Release/net10.0-windows/win-x64"
+          if (-not (Test-Path $output)) {
+            throw "Build output directory not found: $output"
+          }
+          $required = @("GameHelper.exe", "GameHelper.dll")
+          foreach ($file in $required) {
+            $fullPath = Join-Path $output $file
+            if (-not (Test-Path $fullPath)) {
+              throw "Required build file missing: $fullPath"
+            }
+          }
+          Write-Host "Verified build output: $output"
+          Get-ChildItem $output -File | Measure-Object | Format-List
+
+      - name: Create portable ZIP
+        shell: pwsh
+        run: |
+          $output = Join-Path $env:GITHUB_WORKSPACE "GameHelper/bin/Release/net10.0-windows/win-x64"
+          $stage = Join-Path $env:RUNNER_TEMP "GameHelper2-Portable"
+          $zip = Join-Path $env:GITHUB_WORKSPACE "GameHelper2-Windows-x64-Portable.zip"
+          if (Test-Path $stage) { Remove-Item $stage -Recurse -Force }
+          if (Test-Path $zip) { Remove-Item $zip -Force }
+          New-Item -ItemType Directory -Path (Join-Path $stage "GameHelper") -Force | Out-Null
+          Copy-Item (Join-Path $output "*") (Join-Path $stage "GameHelper") -Recurse -Force
+          Compress-Archive -Path (Join-Path $stage "GameHelper") -DestinationPath $zip -CompressionLevel Optimal
+          if (-not (Test-Path $zip)) { throw "ZIP creation failed." }
+          Write-Host "Created $zip"
+          Get-Item $zip | Format-List Name,Length
+
+      - name: Upload portable ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: GameHelper2-Windows-x64-Portable
+          path: GameHelper2-Windows-x64-Portable.zip
+          if-no-files-found: error
+          retention-days: 14
