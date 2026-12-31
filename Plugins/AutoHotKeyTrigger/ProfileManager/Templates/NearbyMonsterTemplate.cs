@@ -43,7 +43,7 @@ namespace AutoHotKeyTrigger.ProfileManager.Templates
             ImGui.Text(AhkText.T("template.player_has", "Player has"));
             ImGui.SameLine();
             ImGui.SetNextItemWidth(ImGui.GetFontSize() * 3);
-            ImGuiHelper.IEnumerableComboBox("##NearbyMonsterOperator", SupportedOperatorTypes, ref selectedOperator);
+            AhkText.OperatorComboBox("##NearbyMonsterOperator", SupportedOperatorTypes, ref selectedOperator);
             ImGui.SameLine();
             ImGui.SetNextItemWidth(ImGui.GetFontSize() * 5);
             ImGui.InputInt(friendly ? AhkText.Label("template.friendly_monsters", "friendly monsters", "NearbyFriendlyMonsterCounter") : AhkText.Label("template.monsters", "monsters", "NearbyMonsterCounter"), ref counter);
