@@ -393,6 +393,12 @@ namespace GameHelper.Settings
             OperationCanceledException => L.T("settings.plugin.updates.timeout", "The GitHub request timed out. Try again later."),
             HttpRequestException { StatusCode: HttpStatusCode.NotFound } => L.T("settings.plugin.updates.not_found",
                 "GitHub could not find the repository, release or required file. Check the URL and make sure the release is public."),
+            InvalidDataException { Message: "Invalid or bundled plugin name." } => L.T("settings.plugin.error.invalid_name", "The plugin name is invalid or belongs to a bundled plugin."),
+            InvalidDataException { Message: "Plugin directory belongs to another assembly." } => L.T("settings.plugin.error.wrong_assembly", "This plugin folder belongs to a different assembly."),
+            InvalidDataException { Message: "Existing plugin belongs to another repository." } => L.T("settings.plugin.error.wrong_repository", "The installed plugin is linked to a different repository."),
+            InvalidDataException { Message: "Replacement could not be loaded." } => L.T("settings.plugin.error.reload_failed", "The replacement plugin could not be loaded."),
+            InvalidOperationException { Message: "Installed version changed or is already current. Check again." } => L.T("settings.plugin.error.version_changed", "The installed version changed or is already up to date. Check for updates again."),
+            InvalidOperationException { Message: "Another plugin with this name is loaded." } => L.T("settings.plugin.error.name_in_use", "Another loaded plugin already uses this name."),
             _ => error.Message,
         };
 

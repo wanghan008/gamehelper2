@@ -1,0 +1,12 @@
+{
+  "plugin.description": "在激活的仪式幽魂周围绘制范围圆圈，并在玩家进入有效范围时改变圆圈颜色。",
+  "settings.enable_overlay": "绘制仪式幽魂作用范围圆圈",
+  "settings.hide_unfocused_or_paused": "游戏未处于前台或已暂停时隐藏",
+  "settings.inside_color": "处于范围内时的颜色",
+  "settings.offset_x": "中心 X 轴偏移",
+  "settings.offset_y": "中心 Y 轴偏移",
+  "settings.offset_z": "高度偏移",
+  "settings.outside_color": "处于范围外时的颜色",
+  "settings.radius": "圆圈半径（米）",
+  "settings.thickness": "圆圈粗细"
+}

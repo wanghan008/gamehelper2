@@ -397,31 +397,31 @@ namespace PickupHelper
                 ref this.Settings.ShowDebugWindow))
             {
                 var hovered = Core.States.InGameStateObject.MouseOverEntity;
-                ImGui.Text($"MouseOverEntity valid: {hovered.IsValid}");
+                ImGui.Text(this.PluginText.F("debug.mouseover_valid", "MouseOverEntity valid: {0}", hovered.IsValid));
                 if (hovered.IsValid)
                 {
-                    ImGui.Text($"Hovered entity path: {hovered.Path}");
+                    ImGui.Text(this.PluginText.F("debug.hovered_entity_path", "Hovered entity path: {0}", hovered.Path));
                 }
 
-                ImGui.Text($"Large panel open: {Core.States.InGameStateObject.GameUi.IsAnyLargePanelOpen}");
+                ImGui.Text(this.PluginText.F("debug.large_panel_open", "Large panel open: {0}", Core.States.InGameStateObject.GameUi.IsAnyLargePanelOpen));
 
                 ImGui.Separator();
                 if (!haveItem)
                 {
-                    ImGui.Text("No ground item under cursor.");
+                    ImGui.Text(this.PluginText.T("debug.no_ground_item", "No ground item under cursor."));
                 }
                 else
                 {
-                    ImGui.Text($"Display: {info.DisplayName}");
-                    ImGui.Text($"Internal: {info.InternalName}");
-                    ImGui.Text($"Path: {info.Path}");
-                    ImGui.Text($"Category: {info.Category}");
-                    ImGui.Text($"Rarity: {info.Rarity}");
-                    ImGui.Text($"Stack: {info.Stack}");
-                    ImGui.Text($"Distance: {info.Distance}");
+                    ImGui.Text(this.PluginText.F("debug.display", "Display: {0}", info.DisplayName));
+                    ImGui.Text(this.PluginText.F("debug.internal", "Internal: {0}", info.InternalName));
+                    ImGui.Text(this.PluginText.F("debug.path", "Path: {0}", info.Path));
+                    ImGui.Text(this.PluginText.F("debug.category", "Category: {0}", info.Category));
+                    ImGui.Text(this.PluginText.F("debug.rarity", "Rarity: {0}", info.Rarity));
+                    ImGui.Text(this.PluginText.F("debug.stack", "Stack: {0}", info.Stack));
+                    ImGui.Text(this.PluginText.F("debug.distance", "Distance: {0}", info.Distance));
                     var match = this.ShouldPickup(info, out var reason);
-                    ImGui.Text($"Filter match: {match}  ({reason})");
-                    ImGui.Text($"Eligible now: {this.CanAttemptPickup(haveItem, info)}");
+                    ImGui.Text(this.PluginText.F("debug.filter_match", "Filter match: {0} ({1})", match, reason));
+                    ImGui.Text(this.PluginText.F("debug.eligible_now", "Eligible now: {0}", this.CanAttemptPickup(haveItem, info)));
                     ImGui.Separator();
                     ImGui.TextDisabled(this.PluginText.F(
                         "debug.press_to_add", "Press {0} to add to whitelist", this.Settings.AddHoveredKey));

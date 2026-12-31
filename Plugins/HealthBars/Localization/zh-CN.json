@@ -43,5 +43,9 @@
   "tab.monster.white": "普通",
   "tab.player.leader": "队长",
   "tab.player.member": "队员",
-  "tab.player.self": "自己"
+  "tab.player.self": "自己",
+  "settings.show_rage_darkness": "在生命条下方显示怒火和黑暗值",
+  "settings.anchor_self_to_screen": "相对于屏幕中心定位",
+  "settings.screen_offset": "屏幕中心偏移（X、Y）",
+  "settings.screen_offset.tooltip": "相对于屏幕中心的偏移量，以屏幕宽度（X）和高度（Y）的百分比表示。正数 X 向右移动，正数 Y 向下移动。"
 }
