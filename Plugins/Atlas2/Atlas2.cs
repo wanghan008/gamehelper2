@@ -265,31 +265,31 @@
             if (ImGui.TreeNode(PluginText.T("atlas.uncharted_waters", "Uncharted Waters")))
             {
                 ImGui.Checkbox(PluginText.T("atlas.highlight_hovered_leylines", "Highlight hovered ship leylines"), ref Settings.ShowUnchartedLeylines);
-                ImGuiHelper.ToolTip("Highlights the atlas nodes and connections revealed by the hovered Uncharted Waters ship.");
+                ImGuiHelper.ToolTip(PluginText.T("atlas.highlight_hovered_leylines.tooltip", "Highlights atlas nodes and connections revealed by the hovered Uncharted Waters ship."));
                 if (Settings.ShowUnchartedLeylines)
                 {
-                    ImGui.ColorEdit4("Leyline Color", ref Settings.UnchartedLeylineColor);
+                    ImGui.ColorEdit4(PluginText.T("atlas.leyline_color", "Leyline Color"), ref Settings.UnchartedLeylineColor);
                     ImGui.SliderFloat(PluginText.T("atlas.leyline_thickness", "Leyline Thickness"), ref Settings.UnchartedLeylineThickness, 1f, 12f);
                 }
 
                 ImGui.Checkbox(PluginText.T("atlas.show_ships_in_fog", "Show ships in fog"), ref Settings.ShowShipsInFog);
-                ImGuiHelper.ToolTip("Marks Uncharted Waters ships that the game is not currently rendering.");
+                ImGuiHelper.ToolTip(PluginText.T("atlas.show_ships_in_fog.tooltip", "Marks Uncharted Waters ships that the game is not currently rendering."));
                 if (Settings.ShowShipsInFog)
                     ImGui.SliderFloat(PluginText.T("atlas.ship_icon_size", "Ship Icon Size"), ref Settings.ShipIconSize, 16f, 96f);
                 ImGui.TreePop();
             }
 
-            ImGui.SeparatorText(L("atlas.hideouts", "Player hideouts"));
-            ImGui.Checkbox(Loc.Label("atlas.show_hideout_window", "Show hideout rewards window", "Atlas2HideoutWindow"), ref Settings.ShowHideoutRewardsWindow);
-            ImGuiHelper.ToolTip(L("atlas.show_hideout_window_hint", "Groups loaded player hideouts by reward. Select a hideout to draw a route from the nearest accessible map."));
-            ImGui.Checkbox(Loc.Label("atlas.show_hideout_labels", "Show reward labels on hideouts", "Atlas2HideoutLabels"), ref Settings.ShowHideoutRewardLabels);
+            ImGui.SeparatorText(PluginText.T("atlas.hideouts", "Player hideouts"));
+            ImGui.Checkbox(PluginText.Label("atlas.show_hideout_window", "Show hideout rewards window", "Atlas2HideoutWindow"), ref Settings.ShowHideoutRewardsWindow);
+            ImGuiHelper.ToolTip(PluginText.T("atlas.show_hideout_window_hint", "Groups loaded player hideouts by reward. Select a hideout to draw a route from the nearest accessible map."));
+            ImGui.Checkbox(PluginText.Label("atlas.show_hideout_labels", "Show reward labels on hideouts", "Atlas2HideoutLabels"), ref Settings.ShowHideoutRewardLabels);
 
             if (ImGui.TreeNode(PluginText.T("atlas.ritual_atlas_line", "Ritual Atlas Line")))
             {
                 ImGui.Checkbox(PluginText.T("atlas.predict_ritual_mods", "Predict Ritual mods"), ref Settings.ShowRitualPrediction);
-                ImGuiHelper.ToolTip("Predicts the deterministic Rite modifiers for eligible Ritual-line routes.");
+                ImGuiHelper.ToolTip(PluginText.T("atlas.predict_ritual_mods.tooltip", "Predicts the deterministic Rite modifiers for eligible Ritual-line routes."));
                 ImGui.Checkbox(PluginText.T("atlas.king_planner", "Head of the King planner"), ref Settings.ShowRitualPlanner);
-                ImGuiHelper.ToolTip("Lists and highlights Ritual routes and their predicted rewards while line mode is active.");
+                ImGuiHelper.ToolTip(PluginText.T("atlas.king_planner.tooltip", "Lists and highlights Ritual routes and their predicted rewards while line mode is active."));
                 if (Settings.ShowRitualPlanner)
                     DrawRewardWeightsTable();
                 ImGui.TreePop();
@@ -327,13 +327,13 @@
                             MoveMapGroup(i, 1);
                         }
                         ImGui.SameLine();
-                        if (ImGui.Button($"Rename Group##{i}"))
+                        if (ImGui.Button($"{PluginText.T("atlas.rename_group", "Rename Group")}##{i}"))
                         {
                             NewGroupName = mapGroup.Name;
                             ImGui.OpenPopup($"RenamePopup##{i}");
                         }
                         ImGui.SameLine();
-                        if (ImGui.Button($"Delete Group##{i}"))
+                        if (ImGui.Button($"{PluginText.T("atlas.delete_group", "Delete Group")}##{i}"))
                         {
                             DeleteMapGroup(i);
                         }
@@ -348,7 +348,7 @@
                         for (int j = 0; j < mapGroup.Maps.Count; j++)
                         {
                             var mapName = mapGroup.Maps[j];
-                            if (ImGui.InputTextWithHint($"##MapName{i}-{j}", "map name", ref mapName, 256))
+                            if (ImGui.InputTextWithHint($"##MapName{i}-{j}", PluginText.T("atlas.map_name_hint", "Map name"), ref mapName, 256))
                                 mapGroup.Maps[j] = mapName;
 
                             ImGui.SameLine();
@@ -1614,10 +1614,10 @@
                 ImGui.Checkbox("##route", ref category.DrawPath);
                 ImGui.SameLine();
                 ColorSwatch("##pathText", ref category.FontColor);
-                ImGuiHelper.ToolTip("Node-text color. The path automatically uses the more colorful of the text and background colors.");
+                ImGuiHelper.ToolTip(PluginText.T("atlas.node_text_color.tooltip", "Node-text color. The path automatically uses the more colorful of the text and background colors."));
                 ImGui.SameLine();
                 ColorSwatch("##background", ref category.BackgroundColor);
-                ImGuiHelper.ToolTip("Node background color. The path automatically uses the more colorful of the text and background colors.");
+                ImGuiHelper.ToolTip(PluginText.T("atlas.node_background_color.tooltip", "Node background color. The path automatically uses the more colorful of the text and background colors."));
                 ImGui.SameLine();
                 ImGui.SetNextItemWidth(75);
                 ImGui.SliderInt("##hops", ref category.MaxHops, 1, 200);
@@ -1626,13 +1626,13 @@
                 if (open)
                 {
                     ImGui.Indent(16f);
-                    if (ImGui.SmallButton("Up") && i > 0) MoveMapGroup(i, -1);
+                    if (ImGui.SmallButton(PluginText.T("atlas.move_up", "Up")) && i > 0) MoveMapGroup(i, -1);
                     ImGui.SameLine();
-                    if (ImGui.SmallButton("Down") && i + 1 < Settings.MapGroups.Count) MoveMapGroup(i, 1);
+                    if (ImGui.SmallButton(PluginText.T("atlas.move_down", "Down")) && i + 1 < Settings.MapGroups.Count) MoveMapGroup(i, 1);
                     if (string.IsNullOrEmpty(category.BuiltInKey))
                     {
                         ImGui.SetNextItemWidth(260);
-                        ImGui.InputText("Category name", ref category.Name, 256);
+                        ImGui.InputText(PluginText.T("atlas.category_name", "Category name"), ref category.Name, 256);
                     }
 
                     var targetNames = category.BuiltInTargets.Keys.ToList();
@@ -1646,16 +1646,16 @@
                     {
                         var map = category.Maps[j];
                         ImGui.SetNextItemWidth(260);
-                        if (ImGui.InputTextWithHint($"##map{j}", "map name", ref map, 256)) category.Maps[j] = map;
+                        if (ImGui.InputTextWithHint($"##map{j}", PluginText.T("atlas.map_name_hint", "Map name"), ref map, 256)) category.Maps[j] = map;
                         ImGui.SameLine();
-                        if (ImGui.SmallButton($"Remove##map{j}")) { category.Maps.RemoveAt(j); break; }
+                        if (ImGui.SmallButton($"{PluginText.T("atlas.remove", "Remove")}##map{j}")) { category.Maps.RemoveAt(j); break; }
                     }
-                    if (ImGui.SmallButton("Add map")) category.Maps.Add(string.Empty);
+                    if (ImGui.SmallButton(PluginText.T("atlas.add_map", "Add map"))) category.Maps.Add(string.Empty);
 
                     if (string.IsNullOrEmpty(category.BuiltInKey))
                     {
                         ImGui.SameLine();
-                        if (ImGui.SmallButton("Delete category"))
+                        if (ImGui.SmallButton(PluginText.T("atlas.delete_category", "Delete category")))
                         {
                             Settings.MapGroups.RemoveAt(i);
                             ImGui.Unindent(16f);
@@ -1670,9 +1670,9 @@
                 ImGui.PopID();
             }
 
-            ImGui.InputTextWithHint("##newCategory", "new category name", ref Settings.GroupNameInput, 256);
+            ImGui.InputTextWithHint("##newCategory", PluginText.T("atlas.new_category_hint", "New category name"), ref Settings.GroupNameInput, 256);
             ImGui.SameLine();
-            if (ImGui.Button("Add category") && !string.IsNullOrWhiteSpace(Settings.GroupNameInput))
+            if (ImGui.Button(PluginText.T("atlas.add_category", "Add category")) && !string.IsNullOrWhiteSpace(Settings.GroupNameInput))
             {
                 Settings.MapGroups.Add(new MapGroupSettings(Settings.GroupNameInput.Trim(), Settings.DefaultBackgroundColor, Settings.DefaultFontColor));
                 Settings.GroupNameInput = string.Empty;
