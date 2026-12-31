@@ -747,7 +747,73 @@ namespace Atlas2
             node.Tags.Contains("hideout", StringComparer.OrdinalIgnoreCase);
 
         private string GridDisplayName(StdTuple2D<int> g) =>
-            ritualGridNames.TryGetValue(g, out var name) ? name : $"({g.X},{g.Y})";
+            ritualGridNames.TryGetValue(g, out var name) ? TranslateAtlasTarget(name) : $"({g.X},{g.Y})";
+
+        // Translate only presentation strings. Reward IDs, pool text, filter values and weight
+        // dictionary keys remain the original English ShortModLabel values used by the solver.
+        private static string TranslateRitualReward(string reward) => reward switch
+        {
+            "+25% Tribute" => "祭品数量 +25%",
+            "+Free Reroll" => "首次免费刷新",
+            "-Reroll Cost" => "刷新祭品消耗 -20%",
+            "+1 Reroll" => "额外刷新次数 +1",
+            "+Monster Packs" => "额外一组荒林怪物",
+            "+Favours" => "恩惠数量 +20%",
+            "Very Rare Unique" => "极稀有传奇物品",
+            "Mageblood" => "薛朗的护身长袍（Mageblood）",
+            "Headhunter" => "猎首",
+            "Kalandra's Touch" => "卡兰德之触",
+            "Queen of the Forest" => "森林之后",
+            "Alpha's Howl" => "阿尔法之嚎",
+            "Defiance of Destiny" => "命运抗争",
+            "Yoke of Suffering" => "苦难枷锁",
+            "Astramentis" => "星空之影",
+            "Dream Fragments" => "梦境碎片",
+            "Original Sin" => "原罪",
+            "Omen: Greater Annulment" => "预兆：强效剥离",
+            "Omen: Amelioration" => "预兆：改善",
+            "Omen: Whittling" => "预兆：削减",
+            "Omen: Sinistral Erasure" => "预兆：左手抹除",
+            "Omen: Dextral Erasure" => "预兆：右手抹除",
+            "Omen: Corruption" => "预兆：腐化",
+            "Omen: Sinistral Exaltation" => "预兆：左手崇高",
+            "Omen: Dextral Exaltation" => "预兆：右手崇高",
+            "Omen: Sinistral Annulment" => "预兆：左手剥离",
+            "Omen: Dextral Annulment" => "预兆：右手剥离",
+            "Omen: the Blessed" => "预兆：祝福",
+            "Omen: Chance" => "预兆：机遇",
+            "Omen: Sanctification" => "预兆：圣化",
+            "Omen: Dextral Crystallisation" => "预兆：右手结晶",
+            "Omen: Sinistral Crystallisation" => "预兆：左手结晶",
+            "Divine Orb x1" => "神圣石 x1",
+            "Divine Orbs x2" => "神圣石 x2",
+            "Divine Orbs x5" => "神圣石 x5",
+            "Exalted Orbs x2" => "崇高石 x2",
+            "Exalted Orbs x4" => "崇高石 x4",
+            "Exalted Orbs x8" => "崇高石 x8",
+            "Chaos Orbs x2" => "混沌石 x2",
+            "Chaos Orbs x4" => "混沌石 x4",
+            "Chaos Orbs x8" => "混沌石 x8",
+            "Orbs of Annulment" => "剥离石",
+            "Orbs of Chance" => "机会石",
+            "Greater Orbs of Augmentation x2" => "强效增幅石 x2",
+            "Greater Orbs of Augmentation x4" => "强效增幅石 x4",
+            "Greater Orbs of Augmentation x8" => "强效增幅石 x8",
+            "Greater Orbs of Transmutation x2" => "强效蜕变石 x2",
+            "Greater Orbs of Transmutation x4" => "强效蜕变石 x4",
+            "Greater Orbs of Transmutation x8" => "强效蜕变石 x8",
+            "Greater Chaos Orbs" => "强效混沌石",
+            "Greater Regal Orbs" => "强效庄严石",
+            "Greater Exalted Orbs x2" => "强效崇高石 x2",
+            "Perfect Orbs of Augmentation" => "完美增幅石",
+            "Perfect Orbs of Augmentation x2" => "完美增幅石 x2",
+            "Perfect Orbs of Transmutation" => "完美蜕变石",
+            "Perfect Orbs of Transmutation x2" => "完美蜕变石 x2",
+            "Perfect Chaos Orbs" => "完美混沌石",
+            "Perfect Regal Orbs" => "完美庄严石",
+            "Perfect Exalted Orbs" => "完美崇高石",
+            _ => reward
+        };
 
         // Every distinct reward the pool can roll, as the short labels the rows display —
         // the option list for the filter dropdown. Built once (the json pool is static).
@@ -791,7 +857,7 @@ namespace Atlas2
                             continue;   // filter pseudo-entry, not a rollable reward
                         ImGui.TableNextRow();
                         ImGui.TableNextColumn();
-                        ImGui.TextUnformatted(opt);
+                        ImGui.TextUnformatted(TranslateRitualReward(opt));
                         ImGui.TableNextColumn();
                         int w = Settings.RitualRewardWeights.TryGetValue(opt, out var cur) ? cur : 0;
                         ImGui.SetNextItemWidth(-1);
@@ -982,8 +1048,8 @@ namespace Atlas2
                     shorts.Add(s);
                     shorts2.Add(s2);
                     if (modSb.Length > 0) modSb.Append("   -   ");
-                    modSb.Append(s);
-                    if (s2 != null) modSb.Append(" + ").Append(s2);
+                    modSb.Append(TranslateRitualReward(s));
+                    if (s2 != null) modSb.Append(" + ").Append(TranslateRitualReward(s2));
                 }
 
                 plannerChains.Add(new PlannerChain
@@ -1227,7 +1293,7 @@ namespace Atlas2
                 foreach (var opt in plannerRewardOptions)
                 {
                     bool on = selected.Contains(opt);
-                    if (ImGui.Checkbox(opt, ref on))
+                    if (ImGui.Checkbox(TranslateRitualReward(opt), ref on))
                     {
                         if (on) selected.Add(opt);
                         else selected.Remove(opt);
