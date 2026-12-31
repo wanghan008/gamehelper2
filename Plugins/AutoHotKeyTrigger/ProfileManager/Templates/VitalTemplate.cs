@@ -42,7 +42,7 @@ namespace AutoHotKeyTrigger.ProfileManager.Templates
             ImGuiHelper.EnumComboBox(AhkText.Label("template.is", "is", "VitalSelector"), ref vitalType);
             ImGui.SameLine();
             ImGui.SetNextItemWidth(ImGui.GetFontSize() * 3);
-            ImGuiHelper.IEnumerableComboBox("##VitalOperator", SupportedOperatorTypes, ref selectedOperator);
+            AhkText.OperatorComboBox("##VitalOperator", SupportedOperatorTypes, ref selectedOperator);
             ImGui.SameLine();
             ImGui.SetNextItemWidth(ImGui.GetFontSize() * 5);
             ImGui.InputInt("##VitalThreshold", ref threshold);
