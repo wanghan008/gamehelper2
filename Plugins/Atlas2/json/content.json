@@ -5,7 +5,7 @@
   "+1": { "Label": "辐射等级 +1", "Abbrev": "+1", "BackgroundColor": [ 0.8, 0.7, 0.2, 0.9 ], "FontColor": [ 0.0, 0.0, 0.0, 1.0 ], "IsFlag": true, "Show": true },
   "ContainsAbyss": { "Label": "深渊", "Abbrev": "深渊", "BackgroundColor": [ 0.0, 0.9, 0.0, 0.9 ], "FontColor": [ 0.0, 0.0, 0.0, 1.0 ], "IsFlag": true, "Show": true },
   "ContainsBreach": { "Label": "裂隙", "Abbrev": "裂隙", "BackgroundColor": [ 0.6, 0.0, 0.8, 0.9 ], "FontColor": [ 1.0, 1.0, 1.0, 1.0 ], "IsFlag": true, "Show": true },
-  "ContainsDelirium": { "Label": " delirium", "Abbrev": "迷雾", "BackgroundColor": [ 0.0, 0.3, 0.7, 0.9 ], "FontColor": [ 1.0, 1.0, 1.0, 1.0 ], "IsFlag": true, "Show": true },
+  "ContainsDelirium": { "Label": "迷雾", "Abbrev": "迷雾", "BackgroundColor": [ 0.0, 0.3, 0.7, 0.9 ], "FontColor": [ 1.0, 1.0, 1.0, 1.0 ], "IsFlag": true, "Show": true },
   "ContainsExpedition": { "Label": "远征", "Abbrev": "远征", "BackgroundColor": [ 0.1, 0.6, 0.7, 0.9 ], "FontColor": [ 1.0, 1.0, 1.0, 1.0 ], "IsFlag": true, "Show": true },
   "ContainsRitual": { "Label": "祭祀", "Abbrev": "祭祀", "BackgroundColor": [ 0.7, 0.0, 0.0, 0.9 ], "FontColor": [ 1.0, 1.0, 1.0, 1.0 ], "IsFlag": true, "Show": true },
   "CoalescedCorruption": { "Label": "腐化", "Abbrev": "腐化", "BackgroundColor": [ 0.5, 0.0, 0.0, 0.9 ], "FontColor": [ 1.0, 0.8, 0.8, 1.0 ], "IsFlag": true, "Show": true },
