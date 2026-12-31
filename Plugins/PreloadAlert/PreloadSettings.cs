@@ -48,6 +48,11 @@ namespace PreloadAlert
         public Vector2 Size = Vector2.Zero;
 
         /// <summary>
+        ///     Gets a value indicating whether the preload alert window background and border should be hidden.
+        /// </summary>
+        public bool HideWindowBackground = false;
+
+        /// <summary>
         ///     Gets a value indicating whether the user want to display time since last map spawn.
         /// </summary>
         public bool TimeSinceLastMapSpawn = true;
