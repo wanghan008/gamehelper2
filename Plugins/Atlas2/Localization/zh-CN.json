@@ -1,0 +1,18 @@
+{
+  "atlas.graph_thickness": "地图线条粗细",
+  "atlas.graph_outlines": "显示地图线条轮廓",
+  "atlas.graph_outline_thickness": "地图线条轮廓粗细",
+  "atlas.path_outlines": "显示路径轮廓",
+  "atlas.path_outline_thickness": "路径轮廓粗细",
+  "atlas.hideouts": "玩家藏身处",
+  "atlas.show_hideout_window": "显示藏身处奖励窗口",
+  "atlas.show_hideout_window_hint": "按奖励类型整理已加载的玩家藏身处。选择一个藏身处，即可从最近的可进入地图绘制前往路线。",
+  "atlas.show_hideout_labels": "在藏身处上显示奖励标签",
+  "atlas.hideout_title": "藏身处奖励",
+  "atlas.hideout_filter": "按奖励或所有者筛选…",
+  "atlas.hideout_clear_route": "清除路线",
+  "atlas.hideout_count": "当前已加载区域中的玩家藏身处（{0}）",
+  "atlas.hideout_col_reward": "奖励",
+  "atlas.hideout_col_count": "藏身处数量",
+  "atlas.hideout_col_away": "相隔地图数"
+}
