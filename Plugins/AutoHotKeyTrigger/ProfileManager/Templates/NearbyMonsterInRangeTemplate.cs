@@ -70,12 +70,12 @@ namespace AutoHotKeyTrigger.ProfileManager.Templates
 
             ImGui.SameLine();
             ImGui.SetNextItemWidth(ImGui.GetFontSize() * 10);
-            if (ImGui.BeginCombo(AhkText.Label("template.rarity", "rarity", "nearby_monster_in_range_template"), $"{selectedRarity}"))
+            if (ImGui.BeginCombo(AhkText.Label("template.rarity", "rarity", "nearby_monster_in_range_template"), AhkText.EnumLabel(selectedRarity)))
             {
                 foreach (var rarity in Enum.GetValues<MonsterRarity>())
                 {
                     var IsSelected = selectedRarity.HasFlag(rarity);
-                    if (ImGui.Checkbox($"{rarity}", ref IsSelected))
+                    if (ImGui.Checkbox(AhkText.EnumLabel(rarity), ref IsSelected))
                     {
                         if (IsSelected)
                         {
