@@ -104,9 +104,15 @@ namespace Atlas2
                 return;
             }
 
-            // Make reward names and table contents easier to read in the dedicated window.
-            ImGui.SetWindowFontScale(1.2f);
+            // Apply the user's persistent font-size preference to the entire window.
+            Settings.HideoutRewardFontScale = Math.Clamp(Settings.HideoutRewardFontScale, 1.0f, 2.0f);
+            ImGui.SetWindowFontScale(Settings.HideoutRewardFontScale);
 
+            ImGui.TextUnformatted("字体大小");
+            ImGui.SameLine();
+            ImGui.SetNextItemWidth(170f);
+            ImGui.SliderFloat("##hideoutFontScale", ref Settings.HideoutRewardFontScale, 1.0f, 2.0f, "%.1fx");
+            ImGui.SameLine();
             var clear = L("atlas.hideout_clear_route", "Clear route");
             ImGui.SetNextItemWidth(MathF.Max(80f, ImGui.GetContentRegionAvail().X - ImGui.CalcTextSize(clear).X - 24f));
             ImGui.InputTextWithHint("##hideoutFilter", L("atlas.hideout_filter", "Filter by reward or owner…"), ref hideoutFilter, 128);
