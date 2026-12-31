@@ -125,8 +125,8 @@ namespace PreloadAlert
             }
 
             var windowName = this.PluginText.Title("window.preload", "Preload Window", "PreloadAlertWindow");
-            ImGui.PushStyleColor(ImGuiCol.WindowBg, this.isPreloadAlertHovered ? Vector4.Zero : this.Settings.BackgroundColor);
-            ImGui.PushStyleVar(ImGuiStyleVar.WindowBorderSize, this.isPreloadAlertHovered ? 0.0f : 0.5f);
+            ImGui.PushStyleColor(ImGuiCol.WindowBg, this.isPreloadAlertHovered || this.Settings.HideWindowBackground ? Vector4.Zero : this.Settings.BackgroundColor);
+            ImGui.PushStyleVar(ImGuiStyleVar.WindowBorderSize, this.isPreloadAlertHovered || this.Settings.HideWindowBackground ? 0.0f : 0.5f);
 
             if (this.Settings.Locked)
             {
@@ -206,6 +206,7 @@ namespace PreloadAlert
                 ImGui.Checkbox(this.PluginText.Label("settings.hide_when_empty", "Hide when no preload found", "PreloadAlertHideWhenEmpty"), ref this.Settings.HideWindowWhenEmpty);
                 ImGui.Checkbox(this.PluginText.Label("settings.hide_in_town_hideout", "Hide when in town or hideout", "PreloadAlertHideInTownHideout"), ref this.Settings.HideWhenInTownOrHideout);
                 ImGui.Checkbox(this.PluginText.Label("settings.show_time_since_last_map", "Show time since last map opened", "PreloadAlertShowTimeSinceLastMap"), ref this.Settings.TimeSinceLastMapSpawn);
+                ImGui.Checkbox(this.PluginText.Label("settings.hide_window_background", "Hide window background and border (keep preload alerts)", "PreloadAlertHideWindowBackground"), ref this.Settings.HideWindowBackground);
             }
         }
 
