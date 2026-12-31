@@ -40,7 +40,7 @@ namespace AutoHotKeyTrigger.ProfileManager.Templates
             if (!ready)
             {
                 ImGui.PushItemWidth(ImGui.GetFontSize() * 6);
-                ImGuiHelper.IEnumerableComboBox("###GloryOperator", Operators, ref comparison);
+                AhkText.OperatorComboBox("###GloryOperator", Operators, ref comparison);
                 ImGui.SameLine();
                 ImGui.InputInt("###GloryThreshold", ref threshold);
                 threshold = Math.Max(0, threshold);
