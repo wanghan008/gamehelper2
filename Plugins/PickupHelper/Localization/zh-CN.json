@@ -25,5 +25,18 @@
   "button.delete": "X",
   "debug.press_to_add": "按 {0} 加入白名单",
   "window.debug": "PickupHelper 调试",
-  "settings.categories.assassin_coins": "刺客硬币（Prospero's Coin）"
+  "settings.categories.assassin_coins": "刺客硬币（Prospero's Coin）",
+  "debug.mouseover_valid": "鼠标悬停实体有效：{0}",
+  "debug.hovered_entity_path": "鼠标悬停实体路径：{0}",
+  "debug.large_panel_open": "大型面板已打开：{0}",
+  "debug.no_ground_item": "光标下没有地面物品。",
+  "debug.display": "显示名称：{0}",
+  "debug.internal": "内部名称：{0}",
+  "debug.path": "路径：{0}",
+  "debug.category": "类别：{0}",
+  "debug.rarity": "稀有度：{0}",
+  "debug.stack": "堆叠数量：{0}",
+  "debug.distance": "距离：{0}",
+  "debug.filter_match": "符合过滤条件：{0}（{1}）",
+  "debug.eligible_now": "当前允许拾取：{0}"
 }
