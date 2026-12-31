@@ -350,6 +350,30 @@ namespace AutoHotKeyTrigger.ProfileManager
             }
         }
 
+        private void DrawConditionTypeCombo(string id)
+        {
+            var selected = ConditionTypeOptions.First(x => x.Type == this.newConditionType);
+            var label = AhkText.Label("condition.type", "Condition Type", id);
+            if (ImGui.BeginCombo(label, AhkText.T(selected.Key, selected.Fallback)))
+            {
+                foreach (var option in ConditionTypeOptions)
+                {
+                    var isSelected = option.Type == this.newConditionType;
+                    if (ImGui.Selectable(AhkText.T(option.Key, option.Fallback), isSelected))
+                    {
+                        this.newConditionType = option.Type;
+                    }
+
+                    if (isSelected)
+                    {
+                        ImGui.SetItemDefaultFocus();
+                    }
+                }
+
+                ImGui.EndCombo();
+            }
+        }
+
         private void DrawAddNewCondition()
         {
             if (ImGui.Button(AhkText.Label("button.add_condition", "Add New Condition", "AhkAddNewCondition")))
