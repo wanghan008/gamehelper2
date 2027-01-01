@@ -7,7 +7,9 @@ namespace GameHelper
     using System;
     using System.IO;
     using System.Threading.Tasks;
-    using Utils;\n    using Plugin;\n    using Settings;
+    using Utils;
+    using Plugin;
+    using Settings;
 
     /// <summary>
     ///     Class executed when the application starts.
