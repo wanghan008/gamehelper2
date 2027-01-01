@@ -49,6 +49,10 @@ namespace GameHelper.Settings
             return client;
         }
 
+        private static string PendingRestoreFilePath => Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+            "GameHelper2", CredentialDirectory, "pending-restore.zip");
+
         private static string SettingsPath => Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
             "GameHelper2", CredentialDirectory, CredentialFileName);
@@ -200,30 +204,80 @@ namespace GameHelper.Settings
                 Directory.CreateDirectory(Path.GetDirectoryName(localBackup)!);
                 await File.WriteAllBytesAsync(localBackup, CreateLocalBackup(), cancellationToken);
 
-                using var stream = new MemoryStream(zipBytes);
-                using var archive = new ZipArchive(stream, ZipArchiveMode.Read);
-                var restored = 0;
-                foreach (var entry in archive.Entries)
+                // Validate the downloaded archive now, but do not overwrite live config files.
+                // The running process still holds the old settings in memory and would save them
+                // over the restored files during its next autosave or shutdown.
+                using (var validationStream = new MemoryStream(zipBytes))
+                using (var validationArchive = new ZipArchive(validationStream, ZipArchiveMode.Read))
                 {
-                    var normalized = entry.FullName.Replace('\\', '/');
-                    if (!AllowedFiles.Contains(normalized, StringComparer.Ordinal)) continue;
-                    var destination = Path.GetFullPath(Path.Combine(Environment.CurrentDirectory, normalized.Replace('/', Path.DirectorySeparatorChar)));
-                    var root = Path.GetFullPath(Environment.CurrentDirectory) + Path.DirectorySeparatorChar;
-                    if (!destination.StartsWith(root, StringComparison.OrdinalIgnoreCase))
-                        throw new InvalidDataException("备份包含非法路径，已停止恢复。");
-
-                    Directory.CreateDirectory(Path.GetDirectoryName(destination)!);
-                    await using var source = entry.Open();
-                    await using var target = new FileStream(destination, FileMode.Create, FileAccess.Write, FileShare.None);
-                    await source.CopyToAsync(target, cancellationToken);
-                    restored++;
+                    var hasRestorableFiles = validationArchive.Entries.Any(entry =>
+                        AllowedFiles.Contains(entry.FullName.Replace('\\\\', '/'), StringComparer.Ordinal));
+                    if (!hasRestorableFiles)
+                        throw new InvalidDataException("备份中没有可识别的 GameHelper2 配置文件。");
                 }
 
-                if (restored == 0) throw new InvalidDataException("备份中没有可识别的 GameHelper2 配置文件。");
+                Directory.CreateDirectory(Path.GetDirectoryName(PendingRestoreFilePath)!);
+                var pendingTempPath = PendingRestoreFilePath + ".tmp";
+                await File.WriteAllBytesAsync(pendingTempPath, zipBytes, cancellationToken);
+                File.Move(pendingTempPath, PendingRestoreFilePath, overwrite: true);
             }
             finally
             {
                 OperationLock.Release();
+            }
+        }
+
+        /// <summary>Applies a staged restore before Core settings and plugins are loaded at startup.</summary>
+        internal static void ApplyPendingRestoreBeforeStartup()
+        {
+            if (!File.Exists(PendingRestoreFilePath)) return;
+
+            var root = Path.GetFullPath(Environment.CurrentDirectory) + Path.DirectorySeparatorChar;
+            var stagedFiles = new List<(string TemporaryPath, string DestinationPath)>();
+            try
+            {
+                using var stream = File.OpenRead(PendingRestoreFilePath);
+                using var archive = new ZipArchive(stream, ZipArchiveMode.Read);
+                foreach (var entry in archive.Entries)
+                {
+                    var normalized = entry.FullName.Replace('\\\\', '/');
+                    if (!AllowedFiles.Contains(normalized, StringComparer.Ordinal)) continue;
+
+                    var destination = Path.GetFullPath(Path.Combine(
+                        Environment.CurrentDirectory, normalized.Replace('/', Path.DirectorySeparatorChar)));
+                    if (!destination.StartsWith(root, StringComparison.OrdinalIgnoreCase))
+                        throw new InvalidDataException("备份包含非法路径，已停止恢复。");
+
+                    Directory.CreateDirectory(Path.GetDirectoryName(destination)!);
+                    var temporary = destination + ".restore.tmp";
+                    using var source = entry.Open();
+                    using var target = new FileStream(temporary, FileMode.Create, FileAccess.Write, FileShare.None);
+                    source.CopyTo(target);
+                    stagedFiles.Add((temporary, destination));
+                }
+
+                if (stagedFiles.Count == 0)
+                    throw new InvalidDataException("备份中没有可识别的 GameHelper2 配置文件。");
+
+                // All files are fully staged before replacing any live configuration.
+                foreach (var file in stagedFiles)
+                    File.Move(file.TemporaryPath, file.DestinationPath, overwrite: true);
+
+                File.Delete(PendingRestoreFilePath);
+                Console.WriteLine($"[PersonalConfigSync] Applied {stagedFiles.Count} restored config files before startup.");
+            }
+            catch (Exception ex)
+            {
+                foreach (var file in stagedFiles)
+                {
+                    try { if (File.Exists(file.TemporaryPath)) File.Delete(file.TemporaryPath); }
+                    catch { /* Keep the original restore error. */ }
+                }
+
+                // Keep pending-restore.zip so the user can retry on the next launch.
+                Console.WriteLine($"[PersonalConfigSync] Startup restore failed; staged backup was kept for retry: {ex}");
+                throw new InvalidOperationException(
+                    "应用云端配置恢复失败。待恢复备份仍保留在本机，请检查 Error.log 后重试。", ex);
             }
         }
 
