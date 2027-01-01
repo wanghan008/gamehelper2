@@ -22,6 +22,13 @@ namespace GameHelper.Ui
         private static bool isPerformanceWindowHovered;
         private static long lastMemorySampleTimestamp;
         private static long cachedPrivateMemoryBytes;
+        private static TimeSpan previousCpuTime;
+        private static long previousAllocatedBytes;
+        private static double cachedCpuPercent;
+        private static double cachedManagedAllocationBytesPerSecond;
+        private static int cachedGen0Collections;
+        private static int cachedGen1Collections;
+        private static int cachedGen2Collections;
 
         /// <summary>
         ///     Initializes the co-routines.
@@ -72,17 +79,39 @@ namespace GameHelper.Ui
                     if (!Core.GHSettings.MinimumPerfStats)
                     {
                         ImGui.Text("Performance Related Stats");
-                        // Process.GetCurrentProcess opens a process handle. Refresh this
-                        // diagnostic value once per second rather than on every render frame.
+                        // Sample process/GC diagnostics once per second; do not open a process
+                        // handle or query GC counters on every overlay frame.
                         var sampleTimestamp = Stopwatch.GetTimestamp();
                         if (sampleTimestamp - lastMemorySampleTimestamp >= Stopwatch.Frequency)
                         {
                             using var proc = Process.GetCurrentProcess();
+                            var cpuTime = proc.TotalProcessorTime;
+                            var allocatedBytes = GC.GetTotalAllocatedBytes(false);
+                            if (lastMemorySampleTimestamp != 0)
+                            {
+                                var elapsedSeconds = (sampleTimestamp - lastMemorySampleTimestamp) / (double)Stopwatch.Frequency;
+                                cachedCpuPercent = Math.Max(
+                                    0d,
+                                    (cpuTime - previousCpuTime).TotalSeconds / elapsedSeconds /
+                                    Math.Max(1, Environment.ProcessorCount) * 100d);
+                                cachedManagedAllocationBytesPerSecond = Math.Max(
+                                    0d,
+                                    (allocatedBytes - previousAllocatedBytes) / elapsedSeconds);
+                            }
+
                             cachedPrivateMemoryBytes = proc.PrivateMemorySize64;
+                            previousCpuTime = cpuTime;
+                            previousAllocatedBytes = allocatedBytes;
+                            cachedGen0Collections = GC.CollectionCount(0);
+                            cachedGen1Collections = GC.CollectionCount(1);
+                            cachedGen2Collections = GC.CollectionCount(2);
                             lastMemorySampleTimestamp = sampleTimestamp;
                         }
 
-                        ImGui.Text($"Total Used Memory: {cachedPrivateMemoryBytes / (1024 * 1024)} (MB)");
+                        ImGui.Text($"Process CPU: {cachedCpuPercent:F1}%");
+                        ImGui.Text($"Private Memory: {cachedPrivateMemoryBytes / (1024 * 1024)} MB");
+                        ImGui.Text($"Managed Allocation: {cachedManagedAllocationBytesPerSecond / (1024d * 1024d):F2} MB/s");
+                        ImGui.Text($"GC Collections (0/1/2): {cachedGen0Collections}/{cachedGen1Collections}/{cachedGen2Collections}");
 
                         ImGui.Text($"Total Event Coroutines: {CoroutineHandler.EventCount}");
                         ImGui.Text($"Total Tick Coroutines: {CoroutineHandler.TickingCount}");
