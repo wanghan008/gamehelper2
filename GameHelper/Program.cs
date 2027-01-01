@@ -79,7 +79,7 @@ namespace GameHelper
                 try
                 {
                     File.AppendAllText("Error.log",
-                        $"{DateTime.Now:g} Personal config restore failed; startup will continue:\\r\\n{ex}\\r\\n{new string('-', 30)}\\r\\n");
+                        $"{DateTime.Now:g} Personal config restore failed; startup will continue:\r\n{ex}\r\n{new string('-', 30)}\r\n");
                 }
                 catch (Exception logError)
                 {

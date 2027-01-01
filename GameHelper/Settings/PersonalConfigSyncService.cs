@@ -243,7 +243,7 @@ namespace GameHelper.Settings
                 {
                     foreach (var entry in archive.Entries)
                     {
-                        var normalized = entry.FullName.Replace('\\\\', '/');
+                        var normalized = entry.FullName.Replace('\\', '/');
                         if (!AllowedFiles.Contains(normalized, StringComparer.Ordinal)) continue;
                         if (staged.ContainsKey(normalized))
                             throw new InvalidDataException($"备份包含重复配置文件：{normalized}");
