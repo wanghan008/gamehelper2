@@ -563,19 +563,19 @@ namespace GameHelper.RemoteObjects.States.InGameStateObjects
             var rotatorMetrixHelper = Core.RotatorHelper.Values;
             var reader = Core.Process.Handle;
             var tileData = reader.ReadStdVector<TileStructure>(this.TerrainMetadata.TileDetailsPtr);
+            // Many terrain tiles share the same sub-tile height data pointer. Deduplicate
+            // before scheduling remote reads so parallel workers do not contend on repeated
+            // AddOrUpdate calls (whose value factory may execute more than once).
+            var uniqueSubTilePointers = tileData
+                .Select(tile => tile.SubTileDetailsPtr)
+                .Distinct()
+                .ToArray();
             var subTileHeightCache = new ConcurrentDictionary<IntPtr, sbyte[]>();
-            Parallel.For(0, tileData.Length, index =>
+            Parallel.ForEach(uniqueSubTilePointers, address =>
             {
-                var val = tileData[index];
-                subTileHeightCache.AddOrUpdate(
-                    val.SubTileDetailsPtr,
-                    addr =>
-                    {
-                        var subTileData = reader.ReadMemory<SubTileStruct>(addr);
-                        var subTileHeightData = reader.ReadStdVector<sbyte>(subTileData.SubTileHeight);
-                        return subTileHeightData;
-                    },
-                    (addr, data) => data);
+                var subTileData = reader.ReadMemory<SubTileStruct>(address);
+                var subTileHeightData = reader.ReadStdVector<sbyte>(subTileData.SubTileHeight);
+                subTileHeightCache[address] = subTileHeightData;
             });
 
             var result = new float[gridSizeY][];
