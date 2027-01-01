@@ -6,7 +6,8 @@ namespace GameHelper.Settings
 {
     using System;
     using System.Collections.Generic;
-    using System.Linq;\n    using System.Threading.Tasks;
+    using System.Linq;
+    using System.Threading.Tasks;
     using System.Numerics;
     using ClickableTransparentOverlay;
     using ClickableTransparentOverlay.Win32;
