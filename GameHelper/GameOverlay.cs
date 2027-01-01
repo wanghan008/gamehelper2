@@ -79,20 +79,41 @@ namespace GameHelper
         protected override void Render()
         {
             PerformanceProfiler.StartFrame();
+            using var frameProfile = PerformanceProfiler.Profile("GameOverlay", "Render.Total");
 
-            try { CoroutineHandler.Tick(ImGui.GetIO().DeltaTime); }
+            try
+            {
+                using var profile = PerformanceProfiler.Profile("GameOverlay", "Coroutine.Tick");
+                CoroutineHandler.Tick(ImGui.GetIO().DeltaTime);
+            }
             catch (Exception ex) { Console.WriteLine($"[GameOverlay.Render.Tick] {ex}"); }
 
-            try { CoroutineHandler.RaiseEvent(GameHelperEvents.PerFrameDataUpdate); }
+            try
+            {
+                using var profile = PerformanceProfiler.Profile("GameOverlay", "PerFrameDataUpdate");
+                CoroutineHandler.RaiseEvent(GameHelperEvents.PerFrameDataUpdate);
+            }
             catch (Exception ex) { Console.WriteLine($"[GameOverlay.Render.PerFrameDataUpdate] {ex}"); }
 
-            try { CoroutineHandler.RaiseEvent(GameHelperEvents.PostPerFrameDataUpdate); }
+            try
+            {
+                using var profile = PerformanceProfiler.Profile("GameOverlay", "PostPerFrameDataUpdate");
+                CoroutineHandler.RaiseEvent(GameHelperEvents.PostPerFrameDataUpdate);
+            }
             catch (Exception ex) { Console.WriteLine($"[GameOverlay.Render.PostPerFrameDataUpdate] {ex}"); }
 
-            try { CoroutineHandler.RaiseEvent(GameHelperEvents.OnRender); }
+            try
+            {
+                using var profile = PerformanceProfiler.Profile("GameOverlay", "OnRender");
+                CoroutineHandler.RaiseEvent(GameHelperEvents.OnRender);
+            }
             catch (Exception ex) { Console.WriteLine($"[GameOverlay.Render.OnRender] {ex}"); }
 
-            try { CoroutineHandler.RaiseEvent(GameHelperEvents.OnPostRender); }
+            try
+            {
+                using var profile = PerformanceProfiler.Profile("GameOverlay", "OnPostRender");
+                CoroutineHandler.RaiseEvent(GameHelperEvents.OnPostRender);
+            }
             catch (Exception ex) { Console.WriteLine($"[GameOverlay.Render.OnPostRender] {ex}"); }
 
             if (!Core.GHSettings.IsOverlayRunning)
