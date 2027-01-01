@@ -92,7 +92,7 @@ namespace GameHelper.Settings
 
         private static HttpRequestMessage CreateRequest(HttpMethod method, string path, string token)
         {
-            var request = new HttpRequestMessage(method, $"{ApiRoot}/repos/{Owner}/{Repository}/{path}");
+            var url = string.IsNullOrEmpty(path)\n                ? $"{ApiRoot}/repos/{Owner}/{Repository}"\n                : $"{ApiRoot}/repos/{Owner}/{Repository}/{path}";\n            var request = new HttpRequestMessage(method, url);
             request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
             return request;
         }
