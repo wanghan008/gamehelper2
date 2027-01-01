@@ -8,6 +8,8 @@ namespace GameHelper
     using System.IO;
     using System.Threading.Tasks;
     using Utils;
+    using Plugin;
+    using Settings;
 
     /// <summary>
     ///     Class executed when the application starts.
@@ -81,6 +83,12 @@ namespace GameHelper
             using (Core.Overlay = new GameOverlay(MiscHelper.GenerateRandomString()))
             {
                 await Core.Overlay.Run();
+
+                // Persist settings before creating the remote snapshot. Keep the network
+                // operation outside Dispose so shutdown can await it with a bounded timeout.
+                JsonHelper.SafeToFile(Core.GHSettings, State.CoreSettingFile);
+                PManager.SaveAllSettingsNow();
+                await PersonalConfigSyncService.BackupOnExitAsync();
             }
         }
     }

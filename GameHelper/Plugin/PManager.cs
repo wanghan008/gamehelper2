@@ -527,6 +527,31 @@ namespace GameHelper.Plugin
             }
         }
 
+        /// <summary>Writes all currently loaded settings before an orderly application exit.</summary>
+        internal static void SaveAllSettingsNow()
+        {
+            SavePluginMetadata();
+            PluginContainer[] snapshot;
+            lock (Plugins)
+            {
+                snapshot = Plugins.ToArray();
+            }
+
+            foreach (var container in snapshot)
+            {
+                // Disabled plugins have not loaded their persisted settings; never overwrite them with defaults.
+                if (!container.Metadata.Enable) continue;
+                try
+                {
+                    container.Plugin.SaveSettings();
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine($"[PManager.SaveAllSettingsNow] {container.Name} threw on save: {ex}");
+                }
+            }
+        }
+
         private static IEnumerator<Wait> SavePluginSettingsCoroutine()
         {
             while (true)

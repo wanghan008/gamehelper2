@@ -7,6 +7,7 @@ namespace GameHelper.Settings
     using System;
     using System.Collections.Generic;
     using System.Linq;
+    using System.Threading.Tasks;
     using System.Numerics;
     using ClickableTransparentOverlay;
     using ClickableTransparentOverlay.Win32;
@@ -33,6 +34,9 @@ namespace GameHelper.Settings
         private const string PluginManagerPageId = "core:plugins";
         private static string selectedSettingsPage = PluginManagerPageId;
         private static string pluginReloadStatus = string.Empty;
+        private static string personalConfigToken = string.Empty;
+        private static string personalConfigSyncStatus = "尚未测试连接。";
+        private static volatile bool personalConfigSyncBusy;
 
         private static EntityFilterType efilterType = EntityFilterType.PATH;
         private static string filterText = string.Empty;
@@ -443,6 +447,8 @@ namespace GameHelper.Settings
             ChangeFontWidget();
             DrawReloadPluginWidget();
 
+            DrawPersonalConfigSyncWidget();
+
             ImGuiTheme.SectionHeader(L.T("settings.about.title", "About"));
             ImGui.PushTextWrapPos(ImGui.GetContentRegionAvail().X);
             ImGui.TextColored(color, L.T("settings.about.scam", "This is free software, if you purchased a copy you have been scammed"));
@@ -457,6 +463,82 @@ namespace GameHelper.Settings
                     "settings.about.disclaimer",
                     "Developer of this software is not responsible for any loss that may happen due to the usage of this software. Use this software at your own risk."));
             ImGui.PopTextWrapPos();
+        }
+
+        private static void DrawPersonalConfigSyncWidget()
+        {
+            ImGuiTheme.SectionHeader("个人配置同步", "使用私有 GitHub 仓库保存配置快照；退出时自动备份。Token 仅保存在本机并由 Windows DPAPI 加密。");
+
+            ImGui.TextDisabled("仓库：wanghan008/gamehelper2-personal-config");
+            ImGui.InputText("GitHub Token（仅本机）", ref personalConfigToken, 512, ImGuiInputTextFlags.Password);
+            if (ImGui.Button("保存 Token（DPAPI 加密）"))
+            {
+                try
+                {
+                    PersonalConfigSyncService.SaveCredentials(personalConfigToken);
+                    personalConfigToken = string.Empty;
+                    personalConfigSyncStatus = "Token 已加密保存在本机。";
+                }
+                catch (Exception ex)
+                {
+                    personalConfigSyncStatus = $"保存 Token 失败：{ex.Message}";
+                }
+            }
+
+            ImGui.SameLine();
+            if (ImGui.Button("测试连接") && !personalConfigSyncBusy)
+            {
+                StartPersonalConfigSyncOperation(
+                    () => PersonalConfigSyncService.TestConnectionAsync(),
+                    "GitHub 连接成功，已确认目标仓库为 Private。");
+            }
+
+            if (ImGui.Button("立即备份") && !personalConfigSyncBusy)
+            {
+                StartPersonalConfigSyncOperation(
+                    () =>
+                    {
+                        JsonHelper.SafeToFile(Core.GHSettings, State.CoreSettingFile);
+                        PManager.SaveAllSettingsNow();
+                        return PersonalConfigSyncService.BackupAsync();
+                    },
+                    "配置快照已上传到私有仓库。");
+            }
+
+            ImGui.SameLine();
+            if (ImGui.Button("恢复最新备份") && !personalConfigSyncBusy)
+            {
+                StartPersonalConfigSyncOperation(
+                    () => PersonalConfigSyncService.RestoreLatestAsync(),
+                    "配置已恢复。请重启 GameHelper2 使所有设置生效。");
+            }
+
+            ImGui.TextWrapped(personalConfigSyncBusy ? "正在处理，请稍候……" : personalConfigSyncStatus);
+            ImGui.TextDisabled("自动备份在正常退出时执行；恢复前会先在本机创建当前配置备份。同步范围仅包含主设置、插件启用状态和 AHK 设置。 ");
+        }
+
+        private static void StartPersonalConfigSyncOperation(Func<Task> operation, string successMessage)
+        {
+            if (personalConfigSyncBusy) return;
+            personalConfigSyncBusy = true;
+            personalConfigSyncStatus = "正在连接 GitHub……";
+            _ = Task.Run(async () =>
+            {
+                try
+                {
+                    await operation();
+                    personalConfigSyncStatus = successMessage;
+                }
+                catch (Exception ex)
+                {
+                    personalConfigSyncStatus = $"操作失败：{ex.Message}";
+                    Console.WriteLine($"[PersonalConfigSync UI] {ex}");
+                }
+                finally
+                {
+                    personalConfigSyncBusy = false;
+                }
+            });
         }
 
         private static void DrawUiLanguageWidget()
