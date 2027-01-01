@@ -393,48 +393,64 @@ namespace GameHelper.RemoteObjects.States.InGameStateObjects
             var staleCleanup = Core.GHSettings.EnableStaleEntityCleanup;
             var staleThreshold = Core.GHSettings.StaleEntityFrameThreshold;
             this.uselesssEntities = 0;
-            Parallel.ForEach(data, (kv) =>
-            {
-                if (kv.Value.IsValid)
+            Parallel.ForEach(
+                data,
+                () => (Useless: 0, Removed: 0),
+                (kv, _, counts) =>
                 {
-                    kv.Value.ResetInvalidFrames();
-                    if (dc == false && kv.Value.EntityState == EntityStates.Useless)
+                    if (kv.Value.IsValid)
                     {
-                        Interlocked.Increment(ref this.uselesssEntities);
-                    }
-                }
-                else
-                {
-                    kv.Value.IncrementInvalidFrames();
-
-                    var shouldRemove = false;
-
-                    if (kv.Value.EntityState == EntityStates.MonsterFriendly ||
-                        (kv.Value.CanExplodeOrRemovedFromGame &&
-                        this.Player.DistanceFrom(kv.Value) < AreaInstanceConstants.NETWORK_BUBBLE_RADIUS))
-                    {
-                        shouldRemove = true;
-                    }
-
-                    // Time-based cleanup: remove entities invalid for N consecutive frames.
-                    if (!shouldRemove && staleCleanup &&
-                        kv.Value.ConsecutiveInvalidFrames >= staleThreshold)
-                    {
-                        shouldRemove = true;
-                    }
-
-                    if (shouldRemove)
-                    {
-                        data.TryRemove(kv.Key, out _);
-                        if (dc == false)
+                        kv.Value.ResetInvalidFrames();
+                        if (dc == false && kv.Value.EntityState == EntityStates.Useless)
                         {
-                            Interlocked.Increment(ref this.totalEntityRemoved);
+                            counts.Useless++;
                         }
                     }
-                }
+                    else
+                    {
+                        kv.Value.IncrementInvalidFrames();
 
-                kv.Value.IsValid = false;
-            });
+                        var shouldRemove = false;
+
+                        if (kv.Value.EntityState == EntityStates.MonsterFriendly ||
+                            (kv.Value.CanExplodeOrRemovedFromGame &&
+                            this.Player.DistanceFrom(kv.Value) < AreaInstanceConstants.NETWORK_BUBBLE_RADIUS))
+                        {
+                            shouldRemove = true;
+                        }
+
+                        // Time-based cleanup: remove entities invalid for N consecutive frames.
+                        if (!shouldRemove && staleCleanup &&
+                            kv.Value.ConsecutiveInvalidFrames >= staleThreshold)
+                        {
+                            shouldRemove = true;
+                        }
+
+                        if (shouldRemove)
+                        {
+                            data.TryRemove(kv.Key, out _);
+                            if (dc == false)
+                            {
+                                counts.Removed++;
+                            }
+                        }
+                    }
+
+                    kv.Value.IsValid = false;
+                    return counts;
+                },
+                counts =>
+                {
+                    if (counts.Useless != 0)
+                    {
+                        Interlocked.Add(ref this.uselesssEntities, counts.Useless);
+                    }
+
+                    if (counts.Removed != 0)
+                    {
+                        Interlocked.Add(ref this.totalEntityRemoved, counts.Removed);
+                    }
+                });
 
             this.NetworkBubbleEntityCount = reader.ReadStdMap<EntityNodeKey, EntityNodeValue>(ePtr, 100000, dc == false, (key, value) =>
             {
