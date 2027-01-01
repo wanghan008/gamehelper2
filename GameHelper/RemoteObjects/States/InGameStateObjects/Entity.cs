@@ -34,6 +34,12 @@ namespace GameHelper.RemoteObjects.States.InGameStateObjects
         private const int DormantCheckInterval = 30;
         private const int MaxUnresolvedRetries = 5;
 
+        private static class ComponentTypeCache<T>
+            where T : ComponentBase
+        {
+            internal static readonly string Name = typeof(T).Name;
+        }
+
         private readonly ConcurrentDictionary<string, IntPtr> componentAddresses;
         private readonly ConcurrentDictionary<string, ComponentBase> componentCache;
 
@@ -186,7 +192,7 @@ namespace GameHelper.RemoteObjects.States.InGameStateObjects
             where T : ComponentBase
         {
             component = null;
-            var componenName = typeof(T).Name;
+            var componenName = ComponentTypeCache<T>.Name;
             if (this.componentCache.TryGetValue(componenName, out var comp))
             {
                 component = (T)comp;
