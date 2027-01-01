@@ -26,6 +26,19 @@ namespace RitualWispAlert
         private const int CircleSegments = 36;
         private const float GridUnitsPerMeter = 10f;
         private const float WorldUnitsPerGridUnit = 250f / 23f;
+        private static readonly Vector2[] CircleUnitPoints = CreateCircleUnitPoints();
+
+        private static Vector2[] CreateCircleUnitPoints()
+        {
+            var points = new Vector2[CircleSegments];
+            for (var index = 0; index < CircleSegments; index++)
+            {
+                var angle = index * 2f * MathF.PI / CircleSegments;
+                points[index] = new Vector2(MathF.Cos(angle), MathF.Sin(angle));
+            }
+
+            return points;
+        }
 
         private string SettingsPath => Path.Join(this.DllDirectory, "config", "settings.txt");
 
@@ -171,16 +184,18 @@ namespace RitualWispAlert
             var worldInstance = inGameState.CurrentWorldInstance;
             if (worldInstance == null) return;
 
-            var points = new Vector2[CircleSegments];
+            // Stack-allocate projected points and reuse precomputed unit-circle
+            // coordinates; this avoids one heap array and repeated trig calls per wisp.
+            Span<Vector2> points = stackalloc Vector2[CircleSegments];
             var validPoints = 0;
             for (var index = 0; index < CircleSegments; index++)
             {
-                var angle = index * 2f * MathF.PI / CircleSegments;
+                var unitPoint = CircleUnitPoints[index];
                 var screenPosition = worldInstance.WorldToScreen(
                     new StdTuple3D<float>
                     {
-                        X = center.X + (radius * MathF.Cos(angle)),
-                        Y = center.Y + (radius * MathF.Sin(angle)),
+                        X = center.X + (radius * unitPoint.X),
+                        Y = center.Y + (radius * unitPoint.Y),
                         Z = terrainHeight,
                     },
                     terrainHeight);
