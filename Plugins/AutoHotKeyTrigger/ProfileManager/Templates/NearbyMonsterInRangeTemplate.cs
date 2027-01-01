@@ -57,25 +57,25 @@ namespace AutoHotKeyTrigger.ProfileManager.Templates
             ImGui.Text(AhkText.T("template.player_has", "Player has"));
             ImGui.SameLine();
             ImGui.SetNextItemWidth(ImGui.GetFontSize() * 3);
-            ImGuiHelper.IEnumerableComboBox("##NearbyMonsterInRangeOperator", SupportedOperatorTypes, ref selectedOperator);
+            AhkText.OperatorComboBox("##NearbyMonsterInRangeOperator", SupportedOperatorTypes, ref selectedOperator);
             ImGui.SameLine();
             ImGui.SetNextItemWidth(ImGui.GetFontSize() * 5);
             ImGui.InputInt("##NearbyMonsterInRangeCounter", ref counter);
 
             ImGui.SameLine();
             ImGui.SetNextItemWidth(ImGui.GetFontSize() * 14);
-            ImGuiHelper.IEnumerableComboBox("##NearbyMonsterInRangeCountType", CountTypes.Keys, ref selectedCountType);
+            AhkText.LocalizedComboBox("##NearbyMonsterInRangeCountType", CountTypes.Keys, ref selectedCountType, "template.monster_count_type.");
             ImGui.SameLine();
             ImGui.Text(AhkText.T("template.monsters_of", "monsters of"));
 
             ImGui.SameLine();
             ImGui.SetNextItemWidth(ImGui.GetFontSize() * 10);
-            if (ImGui.BeginCombo(AhkText.Label("template.rarity", "rarity", "nearby_monster_in_range_template"), $"{selectedRarity}"))
+            if (ImGui.BeginCombo(AhkText.Label("template.rarity", "rarity", "nearby_monster_in_range_template"), AhkText.EnumLabel(selectedRarity)))
             {
                 foreach (var rarity in Enum.GetValues<MonsterRarity>())
                 {
                     var IsSelected = selectedRarity.HasFlag(rarity);
-                    if (ImGui.Checkbox($"{rarity}", ref IsSelected))
+                    if (ImGui.Checkbox(AhkText.EnumLabel(rarity), ref IsSelected))
                     {
                         if (IsSelected)
                         {

@@ -27,10 +27,11 @@ namespace AutoHotKeyTrigger.ProfileManager.Templates
             ImGui.Text(AhkText.T("template.player_has", "Player has"));
             ImGui.SameLine();
             ImGui.SetNextItemWidth(ImGui.GetFontSize() * 11f);
-            ImGuiHelper.IEnumerableComboBox(
+            AhkText.LocalizedComboBox(
                     "ailment.##AilmentCondition",
                     JsonDataHelper.StatusEffectGroups.Keys,
-                    ref statusEffectGroupKey);
+                    ref statusEffectGroupKey,
+                    "template.ailment_group.");
             ImGui.SameLine();
             if (ImGui.Button(AhkText.Label("button.add", "Add", "AilmentAdd")))
             {

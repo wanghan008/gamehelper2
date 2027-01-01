@@ -31,7 +31,7 @@ namespace AutoHotKeyTrigger.ProfileManager.Templates
             ImGui.Text(AhkText.T("template.player_animation", "Player animation"));
             ImGui.SameLine();
             ImGui.SetNextItemWidth(ImGui.GetFontSize() * 4);
-            ImGuiHelper.IEnumerableComboBox("##AnimationOperator", SupportedOperatorTypes, ref selectedOperator);
+            AhkText.OperatorComboBox("##AnimationOperator", SupportedOperatorTypes, ref selectedOperator);
             ImGui.SameLine();
             ImGui.InputInt("##AnimationRHS", ref animation);
             ImGuiHelper.ToolTip(AhkText.T("template.animation.tooltip", "Open Core -> DV -> States -> InGameStateObject -> " +

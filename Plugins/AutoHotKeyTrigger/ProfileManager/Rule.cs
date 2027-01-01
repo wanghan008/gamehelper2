@@ -30,6 +30,27 @@ namespace AutoHotKeyTrigger.ProfileManager
         private ConditionType newConditionType = ConditionType.AILMENT;
         private readonly Stopwatch cooldownStopwatch = Stopwatch.StartNew();
 
+        private static readonly (ConditionType Type, string Key, string Fallback)[] ConditionTypeOptions =
+        {
+            (ConditionType.VITALS, "condition.type.vitals", "生命/魔力/能量护盾"),
+            (ConditionType.ANIMATION, "condition.type.animation", "玩家动画"),
+            (ConditionType.STATUS_EFFECT, "condition.type.status_effect", "增益/减益效果"),
+            (ConditionType.FLASK_IS_ACTIVE, "condition.type.flask_active", "药剂效果是否生效"),
+            (ConditionType.FLASK_CHARGES, "condition.type.flask_charges", "药剂充能数量"),
+            (ConditionType.FLASK_IS_USEABLE, "condition.type.flask_usable", "药剂是否可用"),
+            (ConditionType.AILMENT, "condition.type.ailment", "玩家异常状态"),
+            (ConditionType.IS_SKILL_USEABLE, "condition.type.skill_usable", "技能是否可用"),
+            (ConditionType.MINION_COMMAND_USEABLE, "condition.type.minion_command", "召唤物命令是否可用"),
+            (ConditionType.DEPLOYED_OBJECT_COUNT, "condition.type.deployed_object", "已部署对象数量"),
+            (ConditionType.NEARBY_MONSTER_COUNT, "condition.type.nearby_monsters", "附近怪物数量"),
+            (ConditionType.NEARBY_MONSTER_COUNT_IN_RANGE, "condition.type.nearby_monsters_range", "指定范围内怪物数量"),
+            (ConditionType.ON_KEY_PRESSED_FOR_ACTION, "condition.type.key_pressed", "按键是否按下"),
+            (ConditionType.WEAPON_SET_ACTIVE, "condition.type.weapon_set", "武器组状态"),
+            (ConditionType.SHAPESHIFTED, "condition.type.shapeshifted", "变形状态"),
+            (ConditionType.SKILL_GLORY, "condition.type.skill_glory", "技能荣耀值"),
+            (ConditionType.DYNAMIC, "condition.type.dynamic", "自定义表达式")
+        };
+
         [JsonProperty("Conditions", NullValueHandling = NullValueHandling.Ignore)]
         private readonly List<DynamicCondition> conditions = new();
 
@@ -283,7 +304,7 @@ namespace AutoHotKeyTrigger.ProfileManager
                     {
                         ImGui.Text(AhkText.T("popup.click_outside", "NOTE: Click outside this popup to close it."));
                         ImGui.Text(AhkText.T("popup.overwrite_condition", "NOTE: This Overwrites the whole condition."));
-                        ImGuiHelper.EnumComboBox(AhkText.Label("condition.type", "Condition Type", "AhkModifyConditionType"), ref this.newConditionType);
+                        this.DrawConditionTypeCombo("AhkModifyConditionType");
                         ImGui.Separator();
                         this.ModifyExistingCondition(this.newConditionType, this.conditionToModify);
                         ImGui.EndPopup();
@@ -326,6 +347,30 @@ namespace AutoHotKeyTrigger.ProfileManager
 
                 ImGui.PopItemWidth();
                 ImGui.TreePop();
+            }
+        }
+
+        private void DrawConditionTypeCombo(string id)
+        {
+            var selected = ConditionTypeOptions.First(x => x.Type == this.newConditionType);
+            var label = AhkText.Label("condition.type", "Condition Type", id);
+            if (ImGui.BeginCombo(label, AhkText.T(selected.Key, selected.Fallback)))
+            {
+                foreach (var option in ConditionTypeOptions)
+                {
+                    var isSelected = option.Type == this.newConditionType;
+                    if (ImGui.Selectable(AhkText.T(option.Key, option.Fallback), isSelected))
+                    {
+                        this.newConditionType = option.Type;
+                    }
+
+                    if (isSelected)
+                    {
+                        ImGui.SetItemDefaultFocus();
+                    }
+                }
+
+                ImGui.EndCombo();
             }
         }
 
@@ -372,7 +417,7 @@ namespace AutoHotKeyTrigger.ProfileManager
             if (ImGui.BeginPopup("AddNewConditionPopUp"))
             {
                 ImGui.Text(AhkText.T("popup.click_outside", "NOTE: Click outside this popup to close it."));
-                ImGuiHelper.EnumComboBox(AhkText.Label("condition.type", "Condition Type", "AhkAddConditionType"), ref this.newConditionType);
+                this.DrawConditionTypeCombo("AhkAddConditionType");
                 ImGui.Separator();
                 this.Add(this.newConditionType);
                 ImGui.EndPopup();

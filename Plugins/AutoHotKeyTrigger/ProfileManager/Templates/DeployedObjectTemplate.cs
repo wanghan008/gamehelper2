@@ -58,7 +58,7 @@ namespace AutoHotKeyTrigger.ProfileManager.Templates
                 "CurrentAreaInstance -> Player -> Components -> Actor -> Deployed Objects to figure " +
                 "out what value to put here. PoE2 uses large type ids (e.g. 22938), not 0-255."));
             ImGui.SameLine();
-            ImGuiHelper.IEnumerableComboBox("##DeployedObjectOperator", SupportedOperatorTypes, ref selectedOperator);
+            AhkText.OperatorComboBox("##DeployedObjectOperator", SupportedOperatorTypes, ref selectedOperator);
             ImGui.SameLine();
             ImGui.InputInt(AhkText.Label("template.times", "times", "DeployedObjectCount"), ref count);
             if (count < 0)
