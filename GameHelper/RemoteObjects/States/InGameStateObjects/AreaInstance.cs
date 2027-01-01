@@ -396,7 +396,7 @@ namespace GameHelper.RemoteObjects.States.InGameStateObjects
             Parallel.ForEach(
                 data,
                 () => (Useless: 0, Removed: 0),
-                (kv, _, counts) =>
+                (kv, loopState, counts) =>
                 {
                     if (kv.Value.IsValid)
                     {
