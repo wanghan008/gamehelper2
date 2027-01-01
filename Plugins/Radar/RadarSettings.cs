@@ -624,6 +624,39 @@ namespace Radar
         /// <param name="icons">Icons settings to draw.</param>
         /// <param name="helpingText">helping text to display at the top.</param>
         /// <param name="text">Plugin localization resources.</param>
+        private static readonly Dictionary<string, string> IconDisplayLocalizationKeys = new()
+        {
+            { "Abyss Pit", "icons.item.abyss_pit" },
+            { "Abyss Crack", "icons.item.abyss_crack" },
+            { "Other", "icons.item.other" },
+            { "Splinter Chest", "icons.item.splinter_chest" },
+            { "Armour Chest", "icons.item.armour_chest" },
+            { "Weapon Chest", "icons.item.weapon_chest" },
+            { "Trinkets Chest", "icons.item.trinkets_chest" },
+            { "Currency Chest", "icons.item.currency_chest" },
+            { "Maps Chest", "icons.item.maps_chest" },
+            { "Cavern Entrance", "icons.item.cavern_entrance" },
+            { "Chest Marker", "icons.item.chest_marker" },
+            { "Chest Marker 2", "icons.item.chest_marker_2" },
+            { "Chest Marker 3", "icons.item.chest_marker_3" },
+            { "Chest Signpost Marker", "icons.item.chest_signpost_marker" },
+            { "Elite Marker", "icons.item.elite_marker" },
+            { "Monster Marker", "icons.item.monster_marker" },
+            { "Unknown Marker", "icons.item.unknown_marker" },
+            { "Runestone Encounter", "icons.item.runestone_encounter" },
+            { "Research Strongbox", "icons.item.research_strongbox" },
+            { "Armourer Strongbox", "icons.item.armourer_strongbox" },
+            { "Supplies Chest", "icons.item.supplies_chest" },
+            { "Chest Item Quantity Remnant", "icons.item.chest_quantity_remnant" },
+        };
+
+        private static string GetIconDisplayName(string iconKey, PluginLocalization text)
+        {
+            return IconDisplayLocalizationKeys.TryGetValue(iconKey, out var localizationKey)
+                ? text.T(localizationKey, iconKey)
+                : iconKey;
+        }
+
         public void DrawIconsSettingToImGui(
             string headingText,
             Dictionary<string, IconPicker> icons,
@@ -643,7 +676,7 @@ namespace Radar
                 {
                     ImGui.Checkbox($"##show{headingText}{icon.Key}", ref icon.Value.Show);
                     ImGui.SameLine();
-                    ImGui.Text(icon.Key);
+                    ImGui.Text(GetIconDisplayName(icon.Key, text));
                     ImGui.NextColumn();
                     icon.Value.ShowSettingWidget(text);
                     ImGui.NextColumn();
