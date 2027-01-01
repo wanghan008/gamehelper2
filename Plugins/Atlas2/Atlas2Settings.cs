@@ -79,6 +79,7 @@ namespace Atlas2
         public bool LogRitualRolls = false;
         public bool ShowRitualPlanner = true;
         public bool ShowHideoutRewardsWindow;
+        public float HideoutRewardFontScale = 1.4f;
         public bool ShowHideoutRewardLabels = true;
         public string RitualRewardFilter = string.Empty;
         public float RitualPlannerFontScale = 1f;

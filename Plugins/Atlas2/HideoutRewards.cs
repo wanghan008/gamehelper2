@@ -94,14 +94,25 @@ namespace Atlas2
 
         private void DrawHideoutWindow()
         {
-            ImGui.SetNextWindowSize(new Vector2(440, 360), ImGuiCond.FirstUseEver);
+            // Keep the window freely resizable while preventing it from becoming unusably small.
+            ImGui.SetNextWindowSize(new Vector2(680, 520), ImGuiCond.FirstUseEver);
+            ImGui.SetNextWindowSizeConstraints(new Vector2(420, 300), new Vector2(1600, 1200));
             if (!ImGui.Begin(Loc.Title("atlas.hideout_title", "Hideout rewards", "Atlas2HideoutRewards"),
-                ref Settings.ShowHideoutRewardsWindow))
+                ref Settings.ShowHideoutRewardsWindow, ImGuiWindowFlags.None))
             {
                 ImGui.End();
                 return;
             }
 
+            // Apply the user's persistent font-size preference to the entire window.
+            Settings.HideoutRewardFontScale = Math.Clamp(Settings.HideoutRewardFontScale, 1.0f, 2.0f);
+            ImGui.SetWindowFontScale(Settings.HideoutRewardFontScale);
+
+            ImGui.TextUnformatted("字体大小");
+            ImGui.SameLine();
+            ImGui.SetNextItemWidth(170f);
+            ImGui.SliderFloat("##hideoutFontScale", ref Settings.HideoutRewardFontScale, 1.0f, 2.0f, "%.1fx");
+            ImGui.SameLine();
             var clear = L("atlas.hideout_clear_route", "Clear route");
             ImGui.SetNextItemWidth(MathF.Max(80f, ImGui.GetContentRegionAvail().X - ImGui.CalcTextSize(clear).X - 24f));
             ImGui.InputTextWithHint("##hideoutFilter", L("atlas.hideout_filter", "Filter by reward or owner…"), ref hideoutFilter, 128);

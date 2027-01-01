@@ -535,6 +535,7 @@
                 foreach (var nd in nodeCache)
                 {
                     var mapName = nd.MapName;
+                    var displayMapName = TranslateAtlasTarget(mapName);
 
                     if (string.IsNullOrWhiteSpace(mapName))
                         continue;
@@ -575,7 +576,7 @@
                     if (nodeUi == null)
                         continue;
 
-                    var textSize = ImGui.CalcTextSize(mapName);
+                    var textSize = ImGui.CalcTextSize(displayMapName);
                     var nodeCenter = nodeUi.Position + nodeUi.Size * 0.5f;
                     Vector2 drawPosition = nodeCenter - textSize * 0.5f + Settings.AnchorNudge;
 
@@ -614,7 +615,7 @@
                                     labels = new List<(string Text, uint Color)>();
                                     routeLabels[edge] = labels;
                                 }
-                                labels.Add(($"{mapName} ({hops})", routeColor));
+                                labels.Add(($"{displayMapName} ({hops})", routeColor));
                             }
                         }
                         }
@@ -667,7 +668,7 @@
                     }
 
                     drawList.AddRectFilled(bgPos, bgPos + bgSize, ImGuiHelper.Color(backgroundColor), rounding);
-                    drawList.AddText(drawPosition, ImGuiHelper.Color(fontColor), mapName);
+                    drawList.AddText(drawPosition, ImGuiHelper.Color(fontColor), displayMapName);
 
                     if (Settings.ShowNodeIndex)
                     {
@@ -1605,6 +1606,63 @@
             ImGui.Text(label);
         }
 
+        private string TranslateAtlasCategory(MapGroupSettings category)
+        {
+            if (category == null) return string.Empty;
+            return category.BuiltInKey switch
+            {
+                "search" => PluginText.T("atlas.category.search", "Search"),
+                "lineage" => PluginText.T("atlas.category.lineage", "Lineage Maps"),
+                "corrupted_nexus" => PluginText.T("atlas.category.corrupted_nexus", "Corrupted Nexus"),
+                "grand_mirror" => PluginText.T("atlas.category.grand_mirror", "Grand Mirror"),
+                "atlas_progression" => PluginText.T("atlas.category.atlas_progression", "Atlas Progression"),
+                "quests" => PluginText.T("atlas.category.quests", "Quests"),
+                "ritual" => PluginText.T("atlas.category.ritual", "Ritual"),
+                "breach" => PluginText.T("atlas.category.breach", "Breach"),
+                "expedition" => PluginText.T("atlas.category.expedition", "Expedition"),
+                "abyss" => PluginText.T("atlas.category.abyss", "Abyss"),
+                "temple" => PluginText.T("atlas.category.temple", "Temple"),
+                "arbiter" => PluginText.T("atlas.category.citadels", "Citadels"),
+                "towers" => PluginText.T("atlas.category.towers", "Towers"),
+                "good" => PluginText.T("atlas.category.good", "Good"),
+                "unique" => PluginText.T("atlas.category.unique", "Unique Maps"),
+                "special" => PluginText.T("atlas.category.special", "Special"),
+                _ => category.Name
+            };
+        }
+
+        private string TranslateAtlasTarget(string target) => target switch
+        {
+            "Current search query" => PluginText.T("atlas.target.current_search", "Current search query"),
+            "Corrupted Nexus content" => PluginText.T("atlas.target.corrupted_nexus", "Corrupted Nexus content"),
+            "Grand Mirror content" => PluginText.T("atlas.target.grand_mirror", "Grand Mirror content"),
+            "Derelict Mansion" => PluginText.T("atlas.map.derelict_mansion", "Derelict Mansion"),
+            "Sacred Reservoir" => PluginText.T("atlas.map.sacred_reservoir", "Sacred Reservoir"),
+            "Sealed Vault" => PluginText.T("atlas.map.sealed_vault", "Sealed Vault"),
+            "The Jade Isles" => PluginText.T("atlas.map.jade_isles", "The Jade Isles"),
+            "Precursor Tower" => PluginText.T("atlas.map.precursor_tower", "Precursor Tower"),
+            "Ancient Gateway" => PluginText.T("atlas.map.ancient_gateway", "Ancient Gateway"),
+            "The Burning Monolith" => PluginText.T("atlas.map.burning_monolith", "The Burning Monolith"),
+            "Western Gateway" => PluginText.T("atlas.map.western_gateway", "Western Gateway"),
+            "Eastern Gateway" => PluginText.T("atlas.map.eastern_gateway", "Eastern Gateway"),
+            "Western Enigma Chamber" => PluginText.T("atlas.map.western_enigma", "Western Enigma Chamber"),
+            "Eastern Enigma Chamber" => PluginText.T("atlas.map.eastern_enigma", "Eastern Enigma Chamber"),
+            "The Origin Tower" => PluginText.T("atlas.map.origin_tower", "The Origin Tower"),
+            "The Withered Willow" => PluginText.T("atlas.map.withered_willow", "The Withered Willow"),
+            "Caer Tarth" => PluginText.T("atlas.map.caer_tarth", "Caer Tarth"),
+            "Crux of Nothingness" => PluginText.T("atlas.map.crux_nothingness", "Crux of Nothingness"),
+            "Hive Colony" => PluginText.T("atlas.map.hive_colony", "Hive Colony"),
+            "The Well of Souls" => PluginText.T("atlas.map.well_of_souls", "The Well of Souls"),
+            "Vaal Ruins" => PluginText.T("atlas.map.vaal_ruins", "Vaal Ruins"),
+            "Ruins of Kingsmarch" => "金市遗迹",
+            "Moor of Fallen Skies" => "陨天荒原",
+            "Fallen Star" => "陨落之星",
+            "Obscure Island" => "隐秘岛屿",
+            "Mournful Cliffside" => "悲泣峭壁",
+            "Secluded Temple" => "隐秘神殿",
+            _ => target
+        };
+
         private void DrawUnifiedCategories()
         {
             for (int i = 0; i < Settings.MapGroups.Count; i++)
@@ -1622,7 +1680,7 @@
                 ImGui.SetNextItemWidth(75);
                 ImGui.SliderInt("##hops", ref category.MaxHops, 1, 200);
                 ImGui.SameLine();
-                bool open = ImGui.TreeNode($"{category.Name}##category");
+                bool open = ImGui.TreeNode($"{TranslateAtlasCategory(category)}##category");
                 if (open)
                 {
                     ImGui.Indent(16f);
@@ -1639,7 +1697,7 @@
                     foreach (var target in targetNames)
                     {
                         bool enabled = category.BuiltInTargets[target];
-                        if (ImGui.Checkbox($"{target}##fixed", ref enabled)) category.BuiltInTargets[target] = enabled;
+                        if (ImGui.Checkbox($"{TranslateAtlasTarget(target)}##fixed", ref enabled)) category.BuiltInTargets[target] = enabled;
                     }
 
                     for (int j = 0; j < category.Maps.Count; j++)
