@@ -79,42 +79,47 @@ namespace GameHelper
         protected override void Render()
         {
             PerformanceProfiler.StartFrame();
-            using var frameProfile = PerformanceProfiler.Profile("GameOverlay", "Render.Total");
 
-            try
+            using (PerformanceProfiler.Profile("GameOverlay", "Render.Total"))
             {
-                using var profile = PerformanceProfiler.Profile("GameOverlay", "Coroutine.Tick");
-                CoroutineHandler.Tick(ImGui.GetIO().DeltaTime);
-            }
-            catch (Exception ex) { Console.WriteLine($"[GameOverlay.Render.Tick] {ex}"); }
+                try
+                {
+                    using var profile = PerformanceProfiler.Profile("GameOverlay", "Coroutine.Tick");
+                    CoroutineHandler.Tick(ImGui.GetIO().DeltaTime);
+                }
+                catch (Exception ex) { Console.WriteLine($"[GameOverlay.Render.Tick] {ex}"); }
 
-            try
-            {
-                using var profile = PerformanceProfiler.Profile("GameOverlay", "PerFrameDataUpdate");
-                CoroutineHandler.RaiseEvent(GameHelperEvents.PerFrameDataUpdate);
-            }
-            catch (Exception ex) { Console.WriteLine($"[GameOverlay.Render.PerFrameDataUpdate] {ex}"); }
+                try
+                {
+                    using var profile = PerformanceProfiler.Profile("GameOverlay", "PerFrameDataUpdate");
+                    CoroutineHandler.RaiseEvent(GameHelperEvents.PerFrameDataUpdate);
+                }
+                catch (Exception ex) { Console.WriteLine($"[GameOverlay.Render.PerFrameDataUpdate] {ex}"); }
 
-            try
-            {
-                using var profile = PerformanceProfiler.Profile("GameOverlay", "PostPerFrameDataUpdate");
-                CoroutineHandler.RaiseEvent(GameHelperEvents.PostPerFrameDataUpdate);
-            }
-            catch (Exception ex) { Console.WriteLine($"[GameOverlay.Render.PostPerFrameDataUpdate] {ex}"); }
+                try
+                {
+                    using var profile = PerformanceProfiler.Profile("GameOverlay", "PostPerFrameDataUpdate");
+                    CoroutineHandler.RaiseEvent(GameHelperEvents.PostPerFrameDataUpdate);
+                }
+                catch (Exception ex) { Console.WriteLine($"[GameOverlay.Render.PostPerFrameDataUpdate] {ex}"); }
 
-            try
-            {
-                using var profile = PerformanceProfiler.Profile("GameOverlay", "OnRender");
-                CoroutineHandler.RaiseEvent(GameHelperEvents.OnRender);
-            }
-            catch (Exception ex) { Console.WriteLine($"[GameOverlay.Render.OnRender] {ex}"); }
+                try
+                {
+                    using var profile = PerformanceProfiler.Profile("GameOverlay", "OnRender");
+                    CoroutineHandler.RaiseEvent(GameHelperEvents.OnRender);
+                }
+                catch (Exception ex) { Console.WriteLine($"[GameOverlay.Render.OnRender] {ex}"); }
 
-            try
-            {
-                using var profile = PerformanceProfiler.Profile("GameOverlay", "OnPostRender");
-                CoroutineHandler.RaiseEvent(GameHelperEvents.OnPostRender);
+                try
+                {
+                    using var profile = PerformanceProfiler.Profile("GameOverlay", "OnPostRender");
+                    CoroutineHandler.RaiseEvent(GameHelperEvents.OnPostRender);
+                }
+                catch (Exception ex) { Console.WriteLine($"[GameOverlay.Render.OnPostRender] {ex}"); }
             }
-            catch (Exception ex) { Console.WriteLine($"[GameOverlay.Render.OnPostRender] {ex}"); }
+
+            // Aggregate only after every stage (including Render.Total) has disposed its timer.
+            PerformanceProfiler.EndFrame();
 
             if (!Core.GHSettings.IsOverlayRunning)
             {
