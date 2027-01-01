@@ -18,7 +18,7 @@ namespace GameHelper.Settings
     using Newtonsoft.Json;
     using Newtonsoft.Json.Linq;
 
-    /// <summary>Synchronizes an explicit allowlist of personal settings with a private GitHub repository.</summary>
+    /// <summary>Synchronizes core settings and every plugin's persisted config directory with a private GitHub repository.</summary>
     internal static class PersonalConfigSyncService
     {
         private const string Owner = "wanghan008";
@@ -26,11 +26,11 @@ namespace GameHelper.Settings
         private const string ApiRoot = "https://api.github.com";
         private const string CredentialDirectory = "PersonalConfigSync";
         private const string CredentialFileName = "settings.json";
-        private static readonly string[] AllowedFiles =
+        private const string ManifestFileName = "manifest.json";
+        private static readonly string[] CoreConfigFiles =
         {
             "configs/core_settings.json",
             "configs/plugins.json",
-            "Plugins/AutoHotKeyTrigger/config/settings.txt",
         };
         private static readonly HttpClient Client = CreateClient();
         private static readonly SemaphoreSlim OperationLock = new(1, 1);
@@ -137,12 +137,43 @@ namespace GameHelper.Settings
                 using var memory = new MemoryStream();
                 using (var archive = new ZipArchive(memory, ZipArchiveMode.Create, leaveOpen: true))
                 {
-                    foreach (var pair in files)
+                    foreach (var pair in files.OrderBy(pair => pair.Key, StringComparer.Ordinal))
                     {
                         var entry = archive.CreateEntry(pair.Key, CompressionLevel.Optimal);
                         await using var target = entry.Open();
                         await target.WriteAsync(pair.Value, cancellationToken);
                     }
+
+                    var pluginFiles = files.Keys
+                        .Where(path => path.StartsWith("Plugins/", StringComparison.Ordinal))
+                        .ToArray();
+                    var manifest = new
+                    {
+                        formatVersion = 1,
+                        createdUtc = DateTime.UtcNow,
+                        totalFiles = files.Count,
+                        pluginCount = pluginFiles.Select(path => path.Split('/')[1])
+                            .Distinct(StringComparer.OrdinalIgnoreCase).Count(),
+                        plugins = pluginFiles.GroupBy(path => path.Split('/')[1], StringComparer.OrdinalIgnoreCase)
+                            .OrderBy(group => group.Key, StringComparer.OrdinalIgnoreCase)
+                            .Select(group => new
+                            {
+                                name = group.Key,
+                                fileCount = group.Count(),
+                                files = group.OrderBy(path => path, StringComparer.Ordinal)
+                                    .Select(path => new
+                                    {
+                                        path,
+                                        size = files[path].LongLength,
+                                        sha256 = Convert.ToHexString(SHA256.HashData(files[path])),
+                                    }),
+                            }),
+                    };
+                    var manifestEntry = archive.CreateEntry(ManifestFileName, CompressionLevel.Optimal);
+                    await using var manifestTarget = manifestEntry.Open();
+                    var manifestBytes = Encoding.UTF8.GetBytes(JsonConvert.SerializeObject(manifest, Formatting.Indented));
+                    await manifestTarget.WriteAsync(manifestBytes, cancellationToken);
+                    Console.WriteLine($"[PersonalConfigSync] Backup includes {files.Count} files across {pluginFiles.Select(path => path.Split('/')[1]).Distinct(StringComparer.OrdinalIgnoreCase).Count()} plugins.");
                 }
 
                 var fileName = $"GameHelper2-config-{DateTime.UtcNow:yyyyMMdd'T'HHmmss'Z'}.zip";
@@ -211,7 +242,7 @@ namespace GameHelper.Settings
                 using (var validationArchive = new ZipArchive(validationStream, ZipArchiveMode.Read))
                 {
                     var hasRestorableFiles = validationArchive.Entries.Any(entry =>
-                        AllowedFiles.Contains(entry.FullName.Replace('\\', '/'), StringComparer.Ordinal));
+                        IsAllowedBackupPath(entry.FullName.Replace('\\', '/')));
                     if (!hasRestorableFiles)
                         throw new InvalidDataException("备份中没有可识别的 GameHelper2 配置文件。");
                 }
@@ -244,7 +275,10 @@ namespace GameHelper.Settings
                     foreach (var entry in archive.Entries)
                     {
                         var normalized = entry.FullName.Replace('\\', '/');
-                        if (!AllowedFiles.Contains(normalized, StringComparer.Ordinal)) continue;
+                        if (string.Equals(normalized, ManifestFileName, StringComparison.Ordinal))
+                            continue;
+                        if (!IsAllowedBackupPath(normalized))
+                            throw new InvalidDataException($"备份包含不允许恢复的文件路径：{entry.FullName}");
                         if (staged.ContainsKey(normalized))
                             throw new InvalidDataException($"备份包含重复配置文件：{normalized}");
 
@@ -274,8 +308,9 @@ namespace GameHelper.Settings
                 {
                     var destination = Path.GetFullPath(Path.Combine(
                         Environment.CurrentDirectory, pair.Key.Replace('/', Path.DirectorySeparatorChar)));
-                    if (!destination.StartsWith(root, StringComparison.OrdinalIgnoreCase))
-                        throw new InvalidDataException("备份包含非法路径，已停止恢复。");
+                    if (!destination.StartsWith(root, StringComparison.OrdinalIgnoreCase) ||
+                        !HasSafeExistingDirectoryChain(root, destination))
+                        throw new InvalidDataException("备份包含非法路径或目标目录链接，已停止恢复。");
 
                     originals[pair.Key] = File.Exists(destination) ? File.ReadAllBytes(destination) : null;
                     var temporary = destination + "." + Guid.NewGuid().ToString("N") + ".restore.tmp";
@@ -364,12 +399,99 @@ namespace GameHelper.Settings
         private static Dictionary<string, byte[]> ReadAllowedFiles()
         {
             var result = new Dictionary<string, byte[]>(StringComparer.Ordinal);
-            foreach (var relative in AllowedFiles)
+            foreach (var relative in CoreConfigFiles)
             {
                 var path = Path.Combine(Environment.CurrentDirectory, relative.Replace('/', Path.DirectorySeparatorChar));
                 if (File.Exists(path)) result[relative] = File.ReadAllBytes(path);
             }
+
+            var pluginsRoot = Path.Combine(Environment.CurrentDirectory, "Plugins");
+            if (Directory.Exists(pluginsRoot))
+            {
+                foreach (var pluginDirectory in Directory.EnumerateDirectories(pluginsRoot))
+                {
+                    var pluginName = Path.GetFileName(pluginDirectory);
+                    if (!IsSafePathSegment(pluginName) ||
+                        (File.GetAttributes(pluginDirectory) & FileAttributes.ReparsePoint) != 0)
+                        continue;
+
+                    var configDirectory = Path.Combine(pluginDirectory, "config");
+                    if (!Directory.Exists(configDirectory) ||
+                        (File.GetAttributes(configDirectory) & FileAttributes.ReparsePoint) != 0)
+                        continue;
+
+                    foreach (var file in EnumerateConfigFiles(configDirectory))
+                    {
+                        var relative = Path.GetRelativePath(Environment.CurrentDirectory, file)
+                            .Replace(Path.DirectorySeparatorChar, '/');
+                        if (IsAllowedBackupPath(relative))
+                            result[relative] = File.ReadAllBytes(file);
+                    }
+                }
+            }
+
             return result;
+        }
+
+        private static IEnumerable<string> EnumerateConfigFiles(string directory)
+        {
+            foreach (var file in Directory.EnumerateFiles(directory))
+            {
+                if ((File.GetAttributes(file) & FileAttributes.ReparsePoint) == 0)
+                    yield return file;
+            }
+
+            foreach (var subdirectory in Directory.EnumerateDirectories(directory))
+            {
+                if ((File.GetAttributes(subdirectory) & FileAttributes.ReparsePoint) != 0)
+                    continue;
+
+                foreach (var file in EnumerateConfigFiles(subdirectory))
+                    yield return file;
+            }
+        }
+
+        private static bool IsAllowedBackupPath(string path)
+        {
+            if (string.IsNullOrWhiteSpace(path) || path.Contains('\\') ||
+                path.StartsWith("/", StringComparison.Ordinal) ||
+                path.Split('/').Any(segment => !IsSafePathSegment(segment)))
+                return false;
+
+            if (CoreConfigFiles.Contains(path, StringComparer.Ordinal))
+                return true;
+
+            var segments = path.Split('/');
+            return segments.Length >= 4 &&
+                string.Equals(segments[0], "Plugins", StringComparison.Ordinal) &&
+                string.Equals(segments[2], "config", StringComparison.Ordinal) &&
+                segments.Skip(1).All(IsSafePathSegment);
+        }
+
+        private static bool IsSafePathSegment(string segment)
+        {
+            if (string.IsNullOrWhiteSpace(segment) || segment == "." || segment == "..")
+                return false;
+
+            return segment.All(character =>
+                char.IsLetterOrDigit(character) || character == '-' ||
+                character == '_' || character == '.' || character == ' ');
+        }
+
+        private static bool HasSafeExistingDirectoryChain(string rootWithSeparator, string destination)
+        {
+            var relative = Path.GetRelativePath(rootWithSeparator, destination);
+            var current = rootWithSeparator.TrimEnd(Path.DirectorySeparatorChar);
+            var segments = relative.Split(Path.DirectorySeparatorChar);
+            foreach (var segment in segments.Take(segments.Length - 1))
+            {
+                current = Path.Combine(current, segment);
+                if (Directory.Exists(current) &&
+                    (File.GetAttributes(current) & FileAttributes.ReparsePoint) != 0)
+                    return false;
+            }
+
+            return true;
         }
 
         private static byte[] CreateLocalBackup()
