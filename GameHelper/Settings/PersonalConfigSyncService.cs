@@ -211,7 +211,7 @@ namespace GameHelper.Settings
                 using (var validationArchive = new ZipArchive(validationStream, ZipArchiveMode.Read))
                 {
                     var hasRestorableFiles = validationArchive.Entries.Any(entry =>
-                        AllowedFiles.Contains(entry.FullName.Replace('\\\\', '/'), StringComparer.Ordinal));
+                        AllowedFiles.Contains(entry.FullName.Replace('\\', '/'), StringComparer.Ordinal));
                     if (!hasRestorableFiles)
                         throw new InvalidDataException("备份中没有可识别的 GameHelper2 配置文件。");
                 }
@@ -240,7 +240,7 @@ namespace GameHelper.Settings
                 using var archive = new ZipArchive(stream, ZipArchiveMode.Read);
                 foreach (var entry in archive.Entries)
                 {
-                    var normalized = entry.FullName.Replace('\\\\', '/');
+                    var normalized = entry.FullName.Replace('\\', '/');
                     if (!AllowedFiles.Contains(normalized, StringComparer.Ordinal)) continue;
 
                     var destination = Path.GetFullPath(Path.Combine(
