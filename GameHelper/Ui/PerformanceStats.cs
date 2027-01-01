@@ -20,6 +20,8 @@ namespace GameHelper.Ui
         private static readonly Dictionary<string, MovingAverage> MovingAverageValue = new();
 
         private static bool isPerformanceWindowHovered;
+        private static long lastMemorySampleTimestamp;
+        private static long cachedPrivateMemoryBytes;
 
         /// <summary>
         ///     Initializes the co-routines.
@@ -70,12 +72,17 @@ namespace GameHelper.Ui
                     if (!Core.GHSettings.MinimumPerfStats)
                     {
                         ImGui.Text("Performance Related Stats");
-                        using (var proc = Process.GetCurrentProcess())
+                        // Process.GetCurrentProcess opens a process handle. Refresh this
+                        // diagnostic value once per second rather than on every render frame.
+                        var sampleTimestamp = Stopwatch.GetTimestamp();
+                        if (sampleTimestamp - lastMemorySampleTimestamp >= Stopwatch.Frequency)
                         {
-                            // The proc.PrivateMemorySize64 will returns the private memory usage in byte.
-                            // Would like to Convert it to Megabyte? divide it by 2^20
-                            ImGui.Text($"Total Used Memory: {proc.PrivateMemorySize64 / (1024 * 1024)} (MB)");
+                            using var proc = Process.GetCurrentProcess();
+                            cachedPrivateMemoryBytes = proc.PrivateMemorySize64;
+                            lastMemorySampleTimestamp = sampleTimestamp;
                         }
+
+                        ImGui.Text($"Total Used Memory: {cachedPrivateMemoryBytes / (1024 * 1024)} (MB)");
 
                         ImGui.Text($"Total Event Coroutines: {CoroutineHandler.EventCount}");
                         ImGui.Text($"Total Tick Coroutines: {CoroutineHandler.TickingCount}");
