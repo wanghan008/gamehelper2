@@ -68,8 +68,6 @@ public static class PerformanceProfiler
                     ImGui.EndMenuBar();
                 }
                 
-                EndFrame();
-                
                 var now = DateTime.Now;
                 if ((now - lastUpdate).TotalMilliseconds >= 500 || cachedRows.Count == 0)
                 {
