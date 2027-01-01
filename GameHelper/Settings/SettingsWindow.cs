@@ -33,7 +33,10 @@ namespace GameHelper.Settings
         private const string GeneralPageId = "core:general";
         private const string PluginManagerPageId = "core:plugins";
         private static string selectedSettingsPage = PluginManagerPageId;
-        private static string pluginReloadStatus = string.Empty;\n        private static string personalConfigToken = string.Empty;\n        private static string personalConfigSyncStatus = "尚未测试连接。";\n        private static volatile bool personalConfigSyncBusy;
+        private static string pluginReloadStatus = string.Empty;
+        private static string personalConfigToken = string.Empty;
+        private static string personalConfigSyncStatus = "尚未测试连接。";
+        private static volatile bool personalConfigSyncBusy;
 
         private static EntityFilterType efilterType = EntityFilterType.PATH;
         private static string filterText = string.Empty;
@@ -444,7 +447,9 @@ namespace GameHelper.Settings
             ChangeFontWidget();
             DrawReloadPluginWidget();
 
-            DrawPersonalConfigSyncWidget();\n\n            ImGuiTheme.SectionHeader(L.T("settings.about.title", "About"));
+            DrawPersonalConfigSyncWidget();
+
+            ImGuiTheme.SectionHeader(L.T("settings.about.title", "About"));
             ImGui.PushTextWrapPos(ImGui.GetContentRegionAvail().X);
             ImGui.TextColored(color, L.T("settings.about.scam", "This is free software, if you purchased a copy you have been scammed"));
             ImGui.TextColored(color, L.T("settings.about.version", "For PoE2 1.0.1"));
@@ -491,7 +496,11 @@ namespace GameHelper.Settings
             if (ImGui.Button("立即备份") && !personalConfigSyncBusy)
             {
                 StartPersonalConfigSyncOperation(
-                    () =>\n                    {\n                        JsonHelper.SafeToFile(Core.GHSettings, State.CoreSettingFile);\n                        PManager.SaveAllSettingsNow();\n                        return PersonalConfigSyncService.BackupAsync();\n                    },
+                    () =>
+                    {\n                        JsonHelper.SafeToFile(Core.GHSettings, State.CoreSettingFile);
+                        PManager.SaveAllSettingsNow();
+                        return PersonalConfigSyncService.BackupAsync();
+                    },
                     "配置快照已上传到私有仓库。");
             }
 
