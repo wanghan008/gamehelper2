@@ -1,4 +1,4 @@
-﻿// <copyright file="Program.cs" company="None">
+// <copyright file="Program.cs" company="None">
 // Copyright (c) None. All rights reserved.
 // </copyright>
 
@@ -69,8 +69,23 @@ namespace GameHelper
 
         private static async Task RunOverlayAsync()
         {
-            // Apply staged cloud settings before Core.GHSettings and plugin settings are initialized.
-            PersonalConfigSyncService.ApplyPendingRestoreBeforeStartup();
+            // A failed cloud restore must never prevent the application from starting.
+            try
+            {
+                PersonalConfigSyncService.ApplyPendingRestoreBeforeStartup();
+            }
+            catch (Exception ex)
+            {
+                try
+                {
+                    File.AppendAllText("Error.log",
+                        $"{DateTime.Now:g} Personal config restore failed; startup will continue:\\r\\n{ex}\\r\\n{new string('-', 30)}\\r\\n");
+                }
+                catch (Exception logError)
+                {
+                    Console.Error.WriteLine($"Could not write restore failure to Error.log: {logError.Message}");
+                }
+            }
 
             AppDomain.CurrentDomain.UnhandledException += (sender, exceptionArgs) =>
             {

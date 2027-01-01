@@ -232,52 +232,117 @@ namespace GameHelper.Settings
         {
             if (!File.Exists(PendingRestoreFilePath)) return;
 
-            var root = Path.GetFullPath(Environment.CurrentDirectory) + Path.DirectorySeparatorChar;
-            var stagedFiles = new List<(string TemporaryPath, string DestinationPath)>();
+            var staged = new Dictionary<string, byte[]>(StringComparer.Ordinal);
+            var originals = new Dictionary<string, byte[]?>(StringComparer.Ordinal);
+            var temporaryPaths = new List<string>();
+            var appliedPaths = new List<string>();
             try
             {
-                using var stream = File.OpenRead(PendingRestoreFilePath);
-                using var archive = new ZipArchive(stream, ZipArchiveMode.Read);
-                foreach (var entry in archive.Entries)
+                using (var stream = File.OpenRead(PendingRestoreFilePath))
+                using (var archive = new ZipArchive(stream, ZipArchiveMode.Read))
                 {
-                    var normalized = entry.FullName.Replace('\\', '/');
-                    if (!AllowedFiles.Contains(normalized, StringComparer.Ordinal)) continue;
+                    foreach (var entry in archive.Entries)
+                    {
+                        var normalized = entry.FullName.Replace('\\\\', '/');
+                        if (!AllowedFiles.Contains(normalized, StringComparer.Ordinal)) continue;
+                        if (staged.ContainsKey(normalized))
+                            throw new InvalidDataException($"备份包含重复配置文件：{normalized}");
 
+                        using var source = entry.Open();
+                        using var buffer = new MemoryStream();
+                        source.CopyTo(buffer);
+                        staged.Add(normalized, buffer.ToArray());
+                    }
+                }
+
+                if (!staged.ContainsKey("configs/core_settings.json"))
+                    throw new InvalidDataException("备份缺少核心配置文件 configs/core_settings.json。");
+
+                // Reject malformed JSON before touching any live file.
+                foreach (var path in new[] { "configs/core_settings.json", "configs/plugins.json" })
+                {
+                    if (staged.TryGetValue(path, out var bytes))
+                    {
+                        using var json = new MemoryStream(bytes);
+                        using var reader = new StreamReader(json);
+                        JToken.Parse(reader.ReadToEnd());
+                    }
+                }
+
+                var root = Path.GetFullPath(Environment.CurrentDirectory) + Path.DirectorySeparatorChar;
+                foreach (var pair in staged)
+                {
                     var destination = Path.GetFullPath(Path.Combine(
-                        Environment.CurrentDirectory, normalized.Replace('/', Path.DirectorySeparatorChar)));
+                        Environment.CurrentDirectory, pair.Key.Replace('/', Path.DirectorySeparatorChar)));
                     if (!destination.StartsWith(root, StringComparison.OrdinalIgnoreCase))
                         throw new InvalidDataException("备份包含非法路径，已停止恢复。");
 
+                    originals[pair.Key] = File.Exists(destination) ? File.ReadAllBytes(destination) : null;
+                    var temporary = destination + "." + Guid.NewGuid().ToString("N") + ".restore.tmp";
                     Directory.CreateDirectory(Path.GetDirectoryName(destination)!);
-                    var temporary = destination + ".restore.tmp";
-                    using var source = entry.Open();
-                    using var target = new FileStream(temporary, FileMode.Create, FileAccess.Write, FileShare.None);
-                    source.CopyTo(target);
-                    stagedFiles.Add((temporary, destination));
+                    File.WriteAllBytes(temporary, pair.Value);
+                    temporaryPaths.Add(temporary);
                 }
 
-                if (stagedFiles.Count == 0)
-                    throw new InvalidDataException("备份中没有可识别的 GameHelper2 配置文件。");
-
-                // All files are fully staged before replacing any live configuration.
-                foreach (var file in stagedFiles)
-                    File.Move(file.TemporaryPath, file.DestinationPath, overwrite: true);
+                var index = 0;
+                foreach (var pair in staged)
+                {
+                    var destination = Path.GetFullPath(Path.Combine(
+                        Environment.CurrentDirectory, pair.Key.Replace('/', Path.DirectorySeparatorChar)));
+                    File.Move(temporaryPaths[index++], destination, overwrite: true);
+                    appliedPaths.Add(pair.Key);
+                }
 
                 File.Delete(PendingRestoreFilePath);
-                Console.WriteLine($"[PersonalConfigSync] Applied {stagedFiles.Count} restored config files before startup.");
+                Console.WriteLine($"[PersonalConfigSync] Applied {appliedPaths.Count} restored config files before startup.");
             }
             catch (Exception ex)
             {
-                foreach (var file in stagedFiles)
+                foreach (var temporary in temporaryPaths)
                 {
-                    try { if (File.Exists(file.TemporaryPath)) File.Delete(file.TemporaryPath); }
-                    catch { /* Keep the original restore error. */ }
+                    try { if (File.Exists(temporary)) File.Delete(temporary); }
+                    catch { /* Preserve the original restore error. */ }
                 }
 
-                // Keep pending-restore.zip so the user can retry on the next launch.
-                Console.WriteLine($"[PersonalConfigSync] Startup restore failed; staged backup was kept for retry: {ex}");
-                throw new InvalidOperationException(
-                    "应用云端配置恢复失败。待恢复备份仍保留在本机，请检查 Error.log 后重试。", ex);
+                // Roll back every target to its exact pre-restore bytes (or absence).
+                foreach (var path in appliedPaths.AsEnumerable().Reverse())
+                {
+                    try
+                    {
+                        var destination = Path.GetFullPath(Path.Combine(
+                            Environment.CurrentDirectory, path.Replace('/', Path.DirectorySeparatorChar)));
+                        var original = originals[path];
+                        if (original == null)
+                        {
+                            if (File.Exists(destination)) File.Delete(destination);
+                        }
+                        else
+                        {
+                            var rollback = destination + "." + Guid.NewGuid().ToString("N") + ".rollback.tmp";
+                            File.WriteAllBytes(rollback, original);
+                            File.Move(rollback, destination, overwrite: true);
+                        }
+                    }
+                    catch (Exception rollbackError)
+                    {
+                        Console.WriteLine($"[PersonalConfigSync] CRITICAL: rollback failed for {path}: {rollbackError}");
+                    }
+                }
+
+                // Quarantine the failed package so it cannot block every subsequent launch.
+                try
+                {
+                    var failedPath = PendingRestoreFilePath + $".failed-{DateTime.UtcNow:yyyyMMddHHmmss}";
+                    if (File.Exists(PendingRestoreFilePath))
+                        File.Move(PendingRestoreFilePath, failedPath, overwrite: false);
+                }
+                catch (Exception quarantineError)
+                {
+                    Console.WriteLine($"[PersonalConfigSync] Could not quarantine failed restore package: {quarantineError}");
+                }
+
+                Console.WriteLine($"[PersonalConfigSync] Restore failed; original settings were rolled back where possible: {ex}");
+                throw new InvalidOperationException("个人配置恢复失败。已尝试回滚原配置，程序将继续启动；失败备份已隔离，请检查 Error.log。", ex);
             }
         }
 
