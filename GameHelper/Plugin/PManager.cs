@@ -8,6 +8,8 @@ namespace GameHelper.Plugin
     using System.Collections.Generic;
     using System.IO;
     using System.Linq;
+    using System.Diagnostics;
+    using System.Threading;
     using Coroutine;
     using CoroutineEvents;
     using CTOUtils = ClickableTransparentOverlay.Win32.Utils;
@@ -37,6 +39,8 @@ namespace GameHelper.Plugin
 #endif
         internal static readonly List<PluginContainer> Plugins = new();
         private static int renderThreadId;
+        private static PluginContainer[] pluginRenderSnapshot = Array.Empty<PluginContainer>();
+        private static long lastUnloadGcTimestamp;
         internal static bool IsRenderThread => Environment.CurrentManagedThreadId == renderThreadId;
 
         /// <summary>
@@ -124,6 +128,7 @@ namespace GameHelper.Plugin
             lock (Plugins)
             {
                 Plugins.Remove(target);
+                RefreshPluginRenderSnapshotLocked();
             }
 
             // F-075: actually unload the assembly via the collectible ALC tracked
@@ -176,6 +181,12 @@ namespace GameHelper.Plugin
             }
         }
 #endif
+
+        // Must be called while holding the Plugins lock.
+        private static void RefreshPluginRenderSnapshotLocked()
+        {
+            Volatile.Write(ref pluginRenderSnapshot, Plugins.ToArray());
+        }
 
         private static List<DirectoryInfo> GetPluginsDirectories()
         {
@@ -252,6 +263,7 @@ namespace GameHelper.Plugin
                 }).ToList();
 
                 Plugins.AddRange(newContainers);
+                RefreshPluginRenderSnapshotLocked();
             }
 
             SavePluginMetadata();
@@ -369,6 +381,7 @@ namespace GameHelper.Plugin
                 }
 
                 Plugins.Clear();
+                RefreshPluginRenderSnapshotLocked();
             }
 
             foreach (var container in oldPlugins)
@@ -599,8 +612,15 @@ namespace GameHelper.Plugin
                     }
                 }
 
-                // Perform at most one full collection per frame for the entire batch,
-                // rather than blocking the render thread with ten collections per plugin.
+                // Full collections are synchronous and can stall rendering. Throttle
+                // unload verification to at most once per second for the whole pending batch.
+                var now = Stopwatch.GetTimestamp();
+                if (now - lastUnloadGcTimestamp < Stopwatch.Frequency)
+                {
+                    continue;
+                }
+
+                lastUnloadGcTimestamp = now;
                 GC.Collect();
                 GC.WaitForPendingFinalizers();
 
@@ -644,11 +664,9 @@ namespace GameHelper.Plugin
                     continue;
                 }
 
-                PluginContainer[] snapshot;
-                lock (Plugins)
-                {
-                    snapshot = Plugins.ToArray();
-                }
+                // Plugin membership changes only on load/unload/reload. Reuse the
+                // published snapshot instead of allocating an array on every render frame.
+                var snapshot = Volatile.Read(ref pluginRenderSnapshot);
 
                 foreach (var container in snapshot)
                 {
