@@ -69,6 +69,9 @@ namespace GameHelper
 
         private static async Task RunOverlayAsync()
         {
+            // Apply staged cloud settings before Core.GHSettings and plugin settings are initialized.
+            PersonalConfigSyncService.ApplyPendingRestoreBeforeStartup();
+
             AppDomain.CurrentDomain.UnhandledException += (sender, exceptionArgs) =>
             {
                 var errorText = "Program exited with message:\n " + exceptionArgs.ExceptionObject;
