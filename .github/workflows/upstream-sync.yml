@@ -1,0 +1,84 @@
+name: Check upstream updates
+
+on:
+  schedule:
+    # Daily at 09:00 UTC+8
+    - cron: "0 1 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: upstream-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    name: Check and propose upstream changes
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out fork main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Fetch upstream and fork
+        shell: bash
+        run: |
+          git remote add upstream https://github.com/Gordin/GameHelper2.git
+          git fetch --no-tags upstream main
+          git fetch --no-tags origin main
+
+      - name: Merge upstream into automation branch
+        id: merge
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B automation/upstream-sync origin/main
+
+          if git merge-base --is-ancestor upstream/main HEAD; then
+            echo "has_updates=false" >> "$GITHUB_OUTPUT"
+            echo "Fork main already contains the latest upstream main."
+            exit 0
+          fi
+
+          git merge --no-edit --no-ff upstream/main
+          echo "has_updates=true" >> "$GITHUB_OUTPUT"
+
+      - name: Push synchronization branch
+        if: steps.merge.outputs.has_updates == 'true'
+        run: |
+          git push --force origin HEAD:refs/heads/automation/upstream-sync
+
+      - name: Create or update synchronization PR
+        if: steps.merge.outputs.has_updates == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        shell: bash
+        run: |
+          title="同步原作者上游更新"
+          body="$(cat <<'EOF'
+          此 PR 由定时工作流自动创建或更新。
+
+          - 来源：Gordin/GameHelper2 的 main
+          - 目标：本仓库 main
+          - 本 PR 不会自动合并。
+          - 请检查文件差异，特别是中文汉化、Atlas2、AHK 和个人配置同步相关文件。
+          - 合并前应确认 Windows x64 Actions 构建通过，并进行必要的实际功能验证。
+
+          如果出现合并冲突，工作流会失败，不会强制覆盖本仓库代码。
+          EOF
+          )"
+
+          pr_number="$(gh pr list --state open --base main --head automation/upstream-sync --json number --jq '.[0].number // empty')"
+          if [ -n "$pr_number" ]; then
+            gh pr edit "$pr_number" --title "$title" --body "$body"
+            echo "Updated existing PR #$pr_number"
+          else
+            gh pr create --base main --head automation/upstream-sync --title "$title" --body "$body"
+          fi
