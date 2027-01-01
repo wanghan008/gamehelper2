@@ -497,7 +497,8 @@ namespace GameHelper.Settings
             {
                 StartPersonalConfigSyncOperation(
                     () =>
-                    {\n                        JsonHelper.SafeToFile(Core.GHSettings, State.CoreSettingFile);
+                    {
+                        JsonHelper.SafeToFile(Core.GHSettings, State.CoreSettingFile);
                         PManager.SaveAllSettingsNow();
                         return PersonalConfigSyncService.BackupAsync();
                     },
