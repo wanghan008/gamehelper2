@@ -601,25 +601,36 @@ namespace GameHelper.RemoteObjects.States.InGameStateObjects
                                 rotationHelper[mytiledata.RotationSelector] * 3 : 24;
                             rotationSelected = rotationSelected > 24 ? 24 : rotationSelected;
 
-                            var rotatorMetrix = new int[4]
-                            {
-                                TileStructure.TileToGridConversion - gridXremaining - 1,
-                                gridXremaining,
-                                TileStructure.TileToGridConversion - gridYremaining - 1,
-                                gridYremaining
-                            };
+                            // Keep the four rotation values in locals instead of allocating
+                            // a new array for every terrain grid cell.
+                            var rotatedXValue0 = TileStructure.TileToGridConversion - gridXremaining - 1;
+                            var rotatedXValue1 = gridXremaining;
+                            var rotatedYValue0 = TileStructure.TileToGridConversion - gridYremaining - 1;
+                            var rotatedYValue1 = gridYremaining;
 
                             int rotatedX0 = rotatorMetrixHelper[rotationSelected];
                             int rotatedX1 = rotatorMetrixHelper[rotationSelected + 1];
                             int rotatedY0 = rotatorMetrixHelper[rotationSelected + 2];
-                            var rotatedY1 = 0;
-                            if (rotatedX0 == 0)
-                            {
-                                rotatedY1 = 2;
-                            }
+                            var rotatedY1 = rotatedX0 == 0 ? 2 : 0;
 
-                            var finalRotatedX = rotatorMetrix[rotatedX0 * 2 + rotatedX1];
-                            var finalRotatedY = rotatorMetrix[rotatedY0 + rotatedY1];
+                            var rotatedXIndex = rotatedX0 * 2 + rotatedX1;
+                            var finalRotatedX = rotatedXIndex switch
+                            {
+                                0 => rotatedXValue0,
+                                1 => rotatedXValue1,
+                                2 => rotatedYValue0,
+                                3 => rotatedYValue1,
+                                _ => throw new IndexOutOfRangeException(),
+                            };
+                            var rotatedYIndex = rotatedY0 + rotatedY1;
+                            var finalRotatedY = rotatedYIndex switch
+                            {
+                                0 => rotatedXValue0,
+                                1 => rotatedXValue1,
+                                2 => rotatedYValue0,
+                                3 => rotatedYValue1,
+                                _ => throw new IndexOutOfRangeException(),
+                            };
                             subTileHeight = this.GetSubTerrainHeight(subTileHeightsArray, finalRotatedY, finalRotatedX);
                             result[y][x] = mytiledata.TileHeight * (float)this.TerrainMetadata.TileHeightMultiplier + subTileHeight;
                             result[y][x] = result[y][x] * TerrainStruct.TileHeightFinalMultiplier * -1;
