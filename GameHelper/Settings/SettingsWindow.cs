@@ -490,7 +490,7 @@ namespace GameHelper.Settings
             if (ImGui.Button("立即备份") && !personalConfigSyncBusy)
             {
                 StartPersonalConfigSyncOperation(
-                    () => PersonalConfigSyncService.BackupAsync(),
+                    () =>\n                    {\n                        JsonHelper.SafeToFile(Core.GHSettings, State.CoreSettingFile);\n                        PManager.SaveAllSettingsNow();\n                        return PersonalConfigSyncService.BackupAsync();\n                    },
                     "配置快照已上传到私有仓库。");
             }
 
