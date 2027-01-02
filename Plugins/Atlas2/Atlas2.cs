@@ -6,6 +6,7 @@
     using GameHelper.RemoteObjects.States.InGameStateObjects;
     using GameHelper.RemoteObjects.UiElement;
     using GameHelper.Utils;
+    using GameHelper.Ui;
     using GameOffsets.Natives;
     using ImGuiNET;
     using Newtonsoft.Json;
@@ -387,6 +388,7 @@
 
         public override void DrawUI()
         {
+            using var totalProfile = PerformanceProfiler.Profile("Atlas2.DrawUI", "Total");
             var inventoryPanel = InventoryPanel();
 
             var isGameHelperForeground = Process.GetCurrentProcess().MainWindowHandle == GetForegroundWindow();
@@ -413,7 +415,10 @@
 
             if (++cacheFrameCounter >= CacheRefreshFrames || cachedAtlasCount != atlasCount || nodeCache.Count == 0)
             {
-                this.RefreshNodeCache(atlasCount);
+                using (PerformanceProfiler.Profile("Atlas2.DrawUI", "RefreshNodeCache"))
+                {
+                    this.RefreshNodeCache(atlasCount);
+                }
                 cacheFrameCounter = 0;
             }
 
@@ -428,8 +433,10 @@
             StdTuple2D<int>? hover = null;
             var mouse = ImGui.GetMousePos();
             var allCenters = new Dictionary<StdTuple2D<int>, Vector2>(nodeCache.Count);
-            foreach (var nd in nodeCache)
+            using (PerformanceProfiler.Profile("Atlas2.DrawUI", "CollectNodePositions"))
             {
+                foreach (var nd in nodeCache)
+                {
                 var nu = atlasUi[nd.Index];
                 if (nu == null) continue;
                 var position = nu.Position;
@@ -439,10 +446,15 @@
                     mouse.X >= position.X && mouse.X <= position.X + size.X &&
                     mouse.Y >= position.Y && mouse.Y <= position.Y + size.Y && !ritualBlocked.Contains(nd.GridPosition))
                     hover = nd.GridPosition;
+                }
             }
 
-            UpdateRitualLines(ritualLineMode ? atlasUi.Address : IntPtr.Zero, hover);
+            using (PerformanceProfiler.Profile("Atlas2.DrawUI", "UpdateRitualLines"))
+            {
+                UpdateRitualLines(ritualLineMode ? atlasUi.Address : IntPtr.Zero, hover);
+            }
 
+            using var routeAndNodeProfile = PerformanceProfiler.Profile("Atlas2.DrawUI", "RouteAndNodeRendering");
             var towers = new HashSet<string>(
                 Settings.MapGroups
                     .Where(tower => string.Equals(tower.Name, "Towers", StringComparison.OrdinalIgnoreCase))
@@ -774,9 +786,19 @@
 
                 drawList.ChannelsMerge();
                 if (Settings.ShowHideoutRewardsWindow)
-                    DrawHideoutWindow();
+                {
+                    using (PerformanceProfiler.Profile("Atlas2.DrawUI", "HideoutRewardsWindow"))
+                    {
+                        DrawHideoutWindow();
+                    }
+                }
                 if (ritualLineMode && Settings.ShowRitualPlanner)
-                    DrawPlannerWindow();
+                {
+                    using (PerformanceProfiler.Profile("Atlas2.DrawUI", "RitualPlannerWindow"))
+                    {
+                        DrawPlannerWindow();
+                    }
+                }
             }
         }
 
