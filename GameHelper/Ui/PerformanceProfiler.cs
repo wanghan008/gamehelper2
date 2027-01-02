@@ -55,7 +55,7 @@ public static class PerformanceProfiler
                 continue;
             }
 
-            ImGui.SetNextWindowSize(new Vector2(700, 500), ImGuiCond.FirstUseEver);
+            ImGui.SetNextWindowSize(new Vector2(1000, 600), ImGuiCond.FirstUseEver);
             if (ImGui.Begin("Performance Profiler", ref Core.GHSettings.ShowPerfProfiler, ImGuiWindowFlags.MenuBar))
             {
                 if (ImGui.BeginMenuBar())
@@ -65,6 +65,7 @@ public static class PerformanceProfiler
                         ProfileData.Clear();
                         CurrentFrameNs.Clear();
                         CurrentFrameCounts.Clear();
+                        cachedRows.Clear();
                     }
                     ImGui.Checkbox("Current Frame Only", ref showCurrentFrameOnly);
                     ImGui.EndMenuBar();
