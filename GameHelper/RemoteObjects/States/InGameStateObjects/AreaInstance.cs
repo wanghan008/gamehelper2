@@ -269,7 +269,11 @@ namespace GameHelper.RemoteObjects.States.InGameStateObjects
         protected override void UpdateData(bool hasAddressChanged)
         {
             var reader = Core.Process.Handle;
-            var data = reader.ReadMemory<AreaInstanceOffsets>(this.Address);
+            AreaInstanceOffsets data;
+            using (PerformanceProfiler.Profile("PerFrameDataUpdate.AreaInstance", "ReadOffsets"))
+            {
+                data = reader.ReadMemory<AreaInstanceOffsets>(this.Address);
+            }
 
             if (hasAddressChanged)
             {
@@ -299,11 +303,26 @@ namespace GameHelper.RemoteObjects.States.InGameStateObjects
             }
 
             this.areaStats = data.AreaStats;
-            this.UpdateEnvironmentAndCaches(data.Environments);
-            this.ServerDataObject.Address = data.PlayerInfo.ServerDataPtr;
-            this.Player.Address = data.PlayerInfo.LocalPlayerPtr;
-            this.UpdateEntities(data.Entities.AwakeEntities, this.AwakeEntities, true);
-            this.AddEntityBackedPlayerBuffs();
+            using (PerformanceProfiler.Profile("PerFrameDataUpdate.AreaInstance", "UpdateEnvironmentAndCaches"))
+            {
+                this.UpdateEnvironmentAndCaches(data.Environments);
+            }
+
+            using (PerformanceProfiler.Profile("PerFrameDataUpdate.AreaInstance", "UpdatePlayerObjects"))
+            {
+                this.ServerDataObject.Address = data.PlayerInfo.ServerDataPtr;
+                this.Player.Address = data.PlayerInfo.LocalPlayerPtr;
+            }
+
+            using (PerformanceProfiler.Profile("PerFrameDataUpdate.AreaInstance", "UpdateEntities"))
+            {
+                this.UpdateEntities(data.Entities.AwakeEntities, this.AwakeEntities, true);
+            }
+
+            using (PerformanceProfiler.Profile("PerFrameDataUpdate.AreaInstance", "AddEntityBackedPlayerBuffs"))
+            {
+                this.AddEntityBackedPlayerBuffs();
+            }
         }
 
         private void AddEntityBackedPlayerBuffs()
