@@ -16,6 +16,7 @@ namespace GameHelper.RemoteObjects.States.InGameStateObjects
     using GameOffsets.Objects.States.InGameState;
     using ImGuiNET;
     using Utils;
+    using GameHelper.Ui;
 
     /// <summary>
     ///     Points to an Entity/Object in the game.
@@ -341,6 +342,7 @@ namespace GameHelper.RemoteObjects.States.InGameStateObjects
             var reader = Core.Process.Handle;
             if (refreshComponentMap)
             {
+                using var profile = PerformanceProfiler.Profile("Entity.ComponentData", "RebuildComponentMap");
                 this.componentAddresses.Clear();
                 this.componentCache.Clear();
 
@@ -386,6 +388,7 @@ namespace GameHelper.RemoteObjects.States.InGameStateObjects
             }
             else
             {
+                using var profile = PerformanceProfiler.Profile("Entity.ComponentData", "RefreshCachedComponents");
                 foreach (var kv in this.componentCache)
                 {
                     kv.Value.Address = kv.Value.Address;
@@ -423,6 +426,7 @@ namespace GameHelper.RemoteObjects.States.InGameStateObjects
         /// <inheritdoc />
         protected override void UpdateData(bool hasAddressChanged)
         {
+            using var totalProfile = PerformanceProfiler.Profile("Entity.UpdateData", "Total");
             var reader = Core.Process.Handle;
 
             // The address comes from a live entity map the game mutates concurrently, so a
@@ -489,11 +493,15 @@ namespace GameHelper.RemoteObjects.States.InGameStateObjects
                 isUnresolved ||
                 (isMonster && this.EntityState == EntityStates.Useless);
 
-            if (!this.UpdateComponentData(entityData.ItemBase, shouldRefreshComponentMap))
+            using (PerformanceProfiler.Profile("Entity.UpdateData", "ComponentData"))
             {
-                this.UpdateComponentData(entityData.ItemBase, true);
+                if (!this.UpdateComponentData(entityData.ItemBase, shouldRefreshComponentMap))
+                {
+                    this.UpdateComponentData(entityData.ItemBase, true);
+                }
             }
 
+            using var classificationProfile = PerformanceProfiler.Profile("Entity.UpdateData", "ClassificationAndState");
             if (this.EntityType == EntityTypes.Unidentified)
             {
                 if (!this.TryCalculateEntityType())
