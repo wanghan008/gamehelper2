@@ -24,6 +24,7 @@ namespace GameHelper.RemoteObjects.States.InGameStateObjects
     using GameOffsets.Objects.States.InGameState;
     using ImGuiNET;
     using Utils;
+    using GameHelper.Ui;
 
     /// <summary>
     ///     Points to the InGameState -> AreaInstanceData Object.
@@ -1216,6 +1217,7 @@ namespace GameHelper.RemoteObjects.States.InGameStateObjects
                 {
                     if (this.Address != IntPtr.Zero)
                     {
+                        using var profile = PerformanceProfiler.Profile("PerFrameDataUpdate", "AreaInstance.UpdateData");
                         this.UpdateData(false);
                     }
                 }
