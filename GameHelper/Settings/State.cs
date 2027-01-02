@@ -76,8 +76,9 @@ namespace GameHelper.Settings
 
         /// <summary>
         ///     Gets the language used by the main overlay UI.
+        ///     New installations start in Simplified Chinese; saved user preferences are preserved.
         /// </summary>
-        public OverlayLanguage UiLanguage = OverlayLanguage.English;
+        public OverlayLanguage UiLanguage = OverlayLanguage.ChineseSimplified;
 
         /// <summary>Check stable GameHelper releases at startup at most once per 24 hours.</summary>
         public bool CheckGameHelperUpdates;
@@ -151,12 +152,6 @@ namespace GameHelper.Settings
         ///     to show Game Ui Explorer or not.
         /// </summary>
         public bool ShowGameUiExplorer = false;
-
-        /// <summary>
-        ///     Gets or sets a value indicating whether
-        ///     to show Element Finder or not.
-        /// </summary>
-        public bool ShowElementFinder = false;
 
         /// <summary>
         ///     Gets or sets a value indicating whether to show
@@ -286,34 +281,3 @@ namespace GameHelper.Settings
             "Metadata/Monsters/MarakethSanctumTrial/Hazards/ProjectilePortal",
             "Metadata/Monsters/TormentedSpirits/SpiritoftheOwlOnDeath",
         };
-
-        /// <summary>
-        ///     Gets or sets a value indiciating if user wants to process useless entities as well
-        /// </summary>
-        public bool ProcessAllRenderableEntities = false;
-
-        /// <summary>
-        ///     Gets a value indicating if user is running Taiwan client or not.
-        /// </summary>
-        public bool IsTaiwanClient = false;
-
-        // ── Entity Staleness Fixes (toggleable) ──
-
-        /// <summary>
-        ///     When enabled, NPC entities are included in the cleanup logic
-        ///     so stale/despawned NPCs are removed from the entity dictionary.
-        /// </summary>
-        public bool EnableNpcEntityCleanup = true;
-
-        /// <summary>
-        ///     When enabled, entities that stay invalid for many consecutive frames
-        ///     are removed from the entity dictionary regardless of type.
-        /// </summary>
-        public bool EnableStaleEntityCleanup = true;
-
-        /// <summary>
-        ///     How many consecutive invalid frames before an entity is removed.
-        /// </summary>
-        public int StaleEntityFrameThreshold = 120;
-    }
-}
