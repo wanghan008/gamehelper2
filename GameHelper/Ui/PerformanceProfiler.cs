@@ -101,7 +101,7 @@ public static class PerformanceProfiler
                     }
                     cachedRows = tempRows;
                 }
-                if (ImGui.BeginTable("profilerTable", 4,
+                if (ImGui.BeginTable("profilerTable", 5,
                         ImGuiTableFlags.Sortable | ImGuiTableFlags.ScrollY | ImGuiTableFlags.Borders | ImGuiTableFlags.RowBg | ImGuiTableFlags.SizingStretchProp,
                         ImGui.GetContentRegionAvail()))
                 {
