@@ -12,6 +12,7 @@ namespace GameHelper.RemoteObjects.States
     using GameOffsets.Objects.UiElement;
     using InGameStateObjects;
     using GameHelper.Utils;
+    using GameHelper.Ui;
 
     /// <summary>
     ///     Reads InGameState Game Object.
@@ -124,6 +125,7 @@ namespace GameHelper.RemoteObjects.States
                 {
                     if (this.Address != IntPtr.Zero)
                     {
+                        using var profile = PerformanceProfiler.Profile("PerFrameDataUpdate", "InGameState.UpdateData");
                         this.UpdateData(false);
                     }
                 }
