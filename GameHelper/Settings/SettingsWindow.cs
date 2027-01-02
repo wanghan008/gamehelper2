@@ -510,7 +510,7 @@ namespace GameHelper.Settings
             {
                 StartPersonalConfigSyncOperation(
                     () => PersonalConfigSyncService.RestoreLatestAsync(),
-                    "配置已恢复。请重启 GameHelper2 使所有设置生效。");
+                    "云端备份已下载并暂存。请完全退出 GameHelper2 后重新启动，启动时会先应用恢复的配置。");
             }
 
             ImGui.TextWrapped(personalConfigSyncBusy ? "正在处理，请稍候……" : personalConfigSyncStatus);

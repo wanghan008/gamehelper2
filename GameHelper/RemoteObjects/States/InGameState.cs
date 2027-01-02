@@ -12,6 +12,7 @@ namespace GameHelper.RemoteObjects.States
     using GameOffsets.Objects.UiElement;
     using InGameStateObjects;
     using GameHelper.Utils;
+    using GameHelper.Ui;
 
     /// <summary>
     ///     Reads InGameState Game Object.
@@ -78,15 +79,24 @@ namespace GameHelper.RemoteObjects.States
         protected override void UpdateData(bool hasAddressChanged)
         {
             var reader = Core.Process.Handle;
-            var data = reader.ReadMemory<InGameStateOffset>(this.Address);
-            this.CurrentAreaInstance.Address = data.AreaInstanceData;
-            this.CurrentWorldInstance.Address = data.WorldData;
+            InGameStateOffset data;
+            using (PerformanceProfiler.Profile("PerFrameDataUpdate.InGameState", "ReadOffsets"))
+            {
+                data = reader.ReadMemory<InGameStateOffset>(this.Address);
+            }
+
+            using (PerformanceProfiler.Profile("PerFrameDataUpdate.InGameState", "UpdateAreaAndWorld"))
+            {
+                this.CurrentAreaInstance.Address = data.AreaInstanceData;
+                this.CurrentWorldInstance.Address = data.WorldData;
+            }
 
             if (data.InputStatePtr != IntPtr.Zero && reader.TryReadMemory<InputStateOffsets>(data.InputStatePtr, out var input))
             {
                 Core.GHSettings.EnableControllerMode = input.Mode == 1;
             }
 
+            using var uiProfile = PerformanceProfiler.Profile("PerFrameDataUpdate.InGameState", "UpdateUiAndMouseOver");
             UiElementBaseOffset ui = default;
             var validUi = data.GameUiPtr != IntPtr.Zero &&
                 reader.TryReadMemory<UiElementBaseOffset>(data.GameUiPtr, out ui) && ui.Self == data.GameUiPtr;
@@ -124,6 +134,7 @@ namespace GameHelper.RemoteObjects.States
                 {
                     if (this.Address != IntPtr.Zero)
                     {
+                        using var profile = PerformanceProfiler.Profile("PerFrameDataUpdate", "InGameState.UpdateData");
                         this.UpdateData(false);
                     }
                 }

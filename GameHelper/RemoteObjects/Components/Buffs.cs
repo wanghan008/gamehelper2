@@ -10,6 +10,7 @@ namespace GameHelper.RemoteObjects.Components
     using GameOffsets.Objects.FilesStructures;
     using ImGuiNET;
     using Utils;
+    using GameHelper.Ui;
 
     /// <summary>
     ///     The <see cref="Buffs" /> component in the entity.
@@ -73,11 +74,16 @@ namespace GameHelper.RemoteObjects.Components
         /// <inheritdoc />
         protected override void UpdateData(bool hasAddressChanged)
         {
+            using var totalProfile = PerformanceProfiler.Profile("Buffs.UpdateData", "Total");
             var reader = Core.Process.Handle;
             var data = reader.ReadMemory<BuffsOffsets>(this.Address);
             this.OwnerEntityAddress = data.Header.EntityPtr;
             this.StatusEffects.Clear();
-            var statusEffects = reader.ReadStdVector<IntPtr>(data.StatusEffectPtr);
+            IntPtr[] statusEffects;
+            using (PerformanceProfiler.Profile("Buffs.UpdateData", "ReadStatusEffectVector"))
+            {
+                statusEffects = reader.ReadStdVector<IntPtr>(data.StatusEffectPtr);
+            }
             Array.Fill(this.FlaskActive, false);
 
             // F-129: snapshot the 4-level Player.Id chain once. Each access goes
@@ -97,7 +103,11 @@ namespace GameHelper.RemoteObjects.Components
 
             for (var i = 0; i < statusEffects.Length; i++)
             {
-                var statusEffectData = reader.ReadMemory<StatusEffectStruct>(statusEffects[i]);
+                StatusEffectStruct statusEffectData;
+                using (PerformanceProfiler.Profile("Buffs.UpdateData", "ReadStatusEffectEntry"))
+                {
+                    statusEffectData = reader.ReadMemory<StatusEffectStruct>(statusEffects[i]);
+                }
                 if (statusEffectData.BuffDefinationPtr == IntPtr.Zero)
                 {
                     continue;
@@ -108,12 +118,17 @@ namespace GameHelper.RemoteObjects.Components
                     statusEffectData.FlaskSlot = -1;
                 }
 
-                var (effectName, effectType) = ((string, byte))Core.GgpkObjectCache.AddOrGetExisting(
+                (string effectName, byte effectType) cachedEffect;
+                using (PerformanceProfiler.Profile("Buffs.UpdateData", "ResolveBuffDefinition"))
+                {
+                    cachedEffect = ((string, byte))Core.GgpkObjectCache.AddOrGetExisting(
                     statusEffectData.BuffDefinationPtr, key =>
                     {
                         return this.GetNameFromBuffDefination(key);
                     });
+                }
 
+                var (effectName, effectType) = cachedEffect;
                 if (effectType != 0x4) // Flask Effect Type is 4.
                 {
                     statusEffectData.FlaskSlot = -1;
@@ -150,6 +165,7 @@ namespace GameHelper.RemoteObjects.Components
 
         private (string, byte) GetNameFromBuffDefination(IntPtr addr)
         {
+            using var profile = PerformanceProfiler.Profile("Buffs.UpdateData", "ReadBuffDefinitionName");
             var reader = Core.Process.Handle;
             var data = reader.ReadMemory<BuffDefinitionsOffset>(addr);
             return (reader.ReadUnicodeString(data.Name), data.BuffType);

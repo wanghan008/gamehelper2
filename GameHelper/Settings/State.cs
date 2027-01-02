@@ -77,7 +77,7 @@ namespace GameHelper.Settings
         /// <summary>
         ///     Gets the language used by the main overlay UI.
         /// </summary>
-        public OverlayLanguage UiLanguage = OverlayLanguage.English;
+        public OverlayLanguage UiLanguage = OverlayLanguage.ChineseSimplified;
 
         /// <summary>Check stable GameHelper releases at startup at most once per 24 hours.</summary>
         public bool CheckGameHelperUpdates;

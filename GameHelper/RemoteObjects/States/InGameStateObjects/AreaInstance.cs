@@ -24,6 +24,7 @@ namespace GameHelper.RemoteObjects.States.InGameStateObjects
     using GameOffsets.Objects.States.InGameState;
     using ImGuiNET;
     using Utils;
+    using GameHelper.Ui;
 
     /// <summary>
     ///     Points to the InGameState -> AreaInstanceData Object.
@@ -268,7 +269,11 @@ namespace GameHelper.RemoteObjects.States.InGameStateObjects
         protected override void UpdateData(bool hasAddressChanged)
         {
             var reader = Core.Process.Handle;
-            var data = reader.ReadMemory<AreaInstanceOffsets>(this.Address);
+            AreaInstanceOffsets data;
+            using (PerformanceProfiler.Profile("PerFrameDataUpdate.AreaInstance", "ReadOffsets"))
+            {
+                data = reader.ReadMemory<AreaInstanceOffsets>(this.Address);
+            }
 
             if (hasAddressChanged)
             {
@@ -298,11 +303,26 @@ namespace GameHelper.RemoteObjects.States.InGameStateObjects
             }
 
             this.areaStats = data.AreaStats;
-            this.UpdateEnvironmentAndCaches(data.Environments);
-            this.ServerDataObject.Address = data.PlayerInfo.ServerDataPtr;
-            this.Player.Address = data.PlayerInfo.LocalPlayerPtr;
-            this.UpdateEntities(data.Entities.AwakeEntities, this.AwakeEntities, true);
-            this.AddEntityBackedPlayerBuffs();
+            using (PerformanceProfiler.Profile("PerFrameDataUpdate.AreaInstance", "UpdateEnvironmentAndCaches"))
+            {
+                this.UpdateEnvironmentAndCaches(data.Environments);
+            }
+
+            using (PerformanceProfiler.Profile("PerFrameDataUpdate.AreaInstance", "UpdatePlayerObjects"))
+            {
+                this.ServerDataObject.Address = data.PlayerInfo.ServerDataPtr;
+                this.Player.Address = data.PlayerInfo.LocalPlayerPtr;
+            }
+
+            using (PerformanceProfiler.Profile("PerFrameDataUpdate.AreaInstance", "UpdateEntities"))
+            {
+                this.UpdateEntities(data.Entities.AwakeEntities, this.AwakeEntities, true);
+            }
+
+            using (PerformanceProfiler.Profile("PerFrameDataUpdate.AreaInstance", "AddEntityBackedPlayerBuffs"))
+            {
+                this.AddEntityBackedPlayerBuffs();
+            }
         }
 
         private void AddEntityBackedPlayerBuffs()
@@ -393,48 +413,64 @@ namespace GameHelper.RemoteObjects.States.InGameStateObjects
             var staleCleanup = Core.GHSettings.EnableStaleEntityCleanup;
             var staleThreshold = Core.GHSettings.StaleEntityFrameThreshold;
             this.uselesssEntities = 0;
-            Parallel.ForEach(data, (kv) =>
-            {
-                if (kv.Value.IsValid)
+            Parallel.ForEach(
+                data,
+                () => (Useless: 0, Removed: 0),
+                (kv, loopState, counts) =>
                 {
-                    kv.Value.ResetInvalidFrames();
-                    if (dc == false && kv.Value.EntityState == EntityStates.Useless)
+                    if (kv.Value.IsValid)
                     {
-                        Interlocked.Increment(ref this.uselesssEntities);
-                    }
-                }
-                else
-                {
-                    kv.Value.IncrementInvalidFrames();
-
-                    var shouldRemove = false;
-
-                    if (kv.Value.EntityState == EntityStates.MonsterFriendly ||
-                        (kv.Value.CanExplodeOrRemovedFromGame &&
-                        this.Player.DistanceFrom(kv.Value) < AreaInstanceConstants.NETWORK_BUBBLE_RADIUS))
-                    {
-                        shouldRemove = true;
-                    }
-
-                    // Time-based cleanup: remove entities invalid for N consecutive frames.
-                    if (!shouldRemove && staleCleanup &&
-                        kv.Value.ConsecutiveInvalidFrames >= staleThreshold)
-                    {
-                        shouldRemove = true;
-                    }
-
-                    if (shouldRemove)
-                    {
-                        data.TryRemove(kv.Key, out _);
-                        if (dc == false)
+                        kv.Value.ResetInvalidFrames();
+                        if (dc == false && kv.Value.EntityState == EntityStates.Useless)
                         {
-                            Interlocked.Increment(ref this.totalEntityRemoved);
+                            counts.Useless++;
                         }
                     }
-                }
+                    else
+                    {
+                        kv.Value.IncrementInvalidFrames();
 
-                kv.Value.IsValid = false;
-            });
+                        var shouldRemove = false;
+
+                        if (kv.Value.EntityState == EntityStates.MonsterFriendly ||
+                            (kv.Value.CanExplodeOrRemovedFromGame &&
+                            this.Player.DistanceFrom(kv.Value) < AreaInstanceConstants.NETWORK_BUBBLE_RADIUS))
+                        {
+                            shouldRemove = true;
+                        }
+
+                        // Time-based cleanup: remove entities invalid for N consecutive frames.
+                        if (!shouldRemove && staleCleanup &&
+                            kv.Value.ConsecutiveInvalidFrames >= staleThreshold)
+                        {
+                            shouldRemove = true;
+                        }
+
+                        if (shouldRemove)
+                        {
+                            data.TryRemove(kv.Key, out _);
+                            if (dc == false)
+                            {
+                                counts.Removed++;
+                            }
+                        }
+                    }
+
+                    kv.Value.IsValid = false;
+                    return counts;
+                },
+                counts =>
+                {
+                    if (counts.Useless != 0)
+                    {
+                        Interlocked.Add(ref this.uselesssEntities, counts.Useless);
+                    }
+
+                    if (counts.Removed != 0)
+                    {
+                        Interlocked.Add(ref this.totalEntityRemoved, counts.Removed);
+                    }
+                });
 
             this.NetworkBubbleEntityCount = reader.ReadStdMap<EntityNodeKey, EntityNodeValue>(ePtr, 100000, dc == false, (key, value) =>
             {
@@ -563,19 +599,19 @@ namespace GameHelper.RemoteObjects.States.InGameStateObjects
             var rotatorMetrixHelper = Core.RotatorHelper.Values;
             var reader = Core.Process.Handle;
             var tileData = reader.ReadStdVector<TileStructure>(this.TerrainMetadata.TileDetailsPtr);
+            // Many terrain tiles share the same sub-tile height data pointer. Deduplicate
+            // before scheduling remote reads so parallel workers do not contend on repeated
+            // AddOrUpdate calls (whose value factory may execute more than once).
+            var uniqueSubTilePointers = tileData
+                .Select(tile => tile.SubTileDetailsPtr)
+                .Distinct()
+                .ToArray();
             var subTileHeightCache = new ConcurrentDictionary<IntPtr, sbyte[]>();
-            Parallel.For(0, tileData.Length, index =>
+            Parallel.ForEach(uniqueSubTilePointers, address =>
             {
-                var val = tileData[index];
-                subTileHeightCache.AddOrUpdate(
-                    val.SubTileDetailsPtr,
-                    addr =>
-                    {
-                        var subTileData = reader.ReadMemory<SubTileStruct>(addr);
-                        var subTileHeightData = reader.ReadStdVector<sbyte>(subTileData.SubTileHeight);
-                        return subTileHeightData;
-                    },
-                    (addr, data) => data);
+                var subTileData = reader.ReadMemory<SubTileStruct>(address);
+                var subTileHeightData = reader.ReadStdVector<sbyte>(subTileData.SubTileHeight);
+                subTileHeightCache[address] = subTileHeightData;
             });
 
             var result = new float[gridSizeY][];
@@ -601,25 +637,36 @@ namespace GameHelper.RemoteObjects.States.InGameStateObjects
                                 rotationHelper[mytiledata.RotationSelector] * 3 : 24;
                             rotationSelected = rotationSelected > 24 ? 24 : rotationSelected;
 
-                            var rotatorMetrix = new int[4]
-                            {
-                                TileStructure.TileToGridConversion - gridXremaining - 1,
-                                gridXremaining,
-                                TileStructure.TileToGridConversion - gridYremaining - 1,
-                                gridYremaining
-                            };
+                            // Keep the four rotation values in locals instead of allocating
+                            // a new array for every terrain grid cell.
+                            var rotatedXValue0 = TileStructure.TileToGridConversion - gridXremaining - 1;
+                            var rotatedXValue1 = gridXremaining;
+                            var rotatedYValue0 = TileStructure.TileToGridConversion - gridYremaining - 1;
+                            var rotatedYValue1 = gridYremaining;
 
                             int rotatedX0 = rotatorMetrixHelper[rotationSelected];
                             int rotatedX1 = rotatorMetrixHelper[rotationSelected + 1];
                             int rotatedY0 = rotatorMetrixHelper[rotationSelected + 2];
-                            var rotatedY1 = 0;
-                            if (rotatedX0 == 0)
-                            {
-                                rotatedY1 = 2;
-                            }
+                            var rotatedY1 = rotatedX0 == 0 ? 2 : 0;
 
-                            var finalRotatedX = rotatorMetrix[rotatedX0 * 2 + rotatedX1];
-                            var finalRotatedY = rotatorMetrix[rotatedY0 + rotatedY1];
+                            var rotatedXIndex = rotatedX0 * 2 + rotatedX1;
+                            var finalRotatedX = rotatedXIndex switch
+                            {
+                                0 => rotatedXValue0,
+                                1 => rotatedXValue1,
+                                2 => rotatedYValue0,
+                                3 => rotatedYValue1,
+                                _ => throw new IndexOutOfRangeException(),
+                            };
+                            var rotatedYIndex = rotatedY0 + rotatedY1;
+                            var finalRotatedY = rotatedYIndex switch
+                            {
+                                0 => rotatedXValue0,
+                                1 => rotatedXValue1,
+                                2 => rotatedYValue0,
+                                3 => rotatedYValue1,
+                                _ => throw new IndexOutOfRangeException(),
+                            };
                             subTileHeight = this.GetSubTerrainHeight(subTileHeightsArray, finalRotatedY, finalRotatedX);
                             result[y][x] = mytiledata.TileHeight * (float)this.TerrainMetadata.TileHeightMultiplier + subTileHeight;
                             result[y][x] = result[y][x] * TerrainStruct.TileHeightFinalMultiplier * -1;
@@ -1189,6 +1236,7 @@ namespace GameHelper.RemoteObjects.States.InGameStateObjects
                 {
                     if (this.Address != IntPtr.Zero)
                     {
+                        using var profile = PerformanceProfiler.Profile("PerFrameDataUpdate", "AreaInstance.UpdateData");
                         this.UpdateData(false);
                     }
                 }

@@ -151,4 +151,27 @@
   "icons.item.armourer_strongbox": "护甲匠保险箱",
   "icons.item.supplies_chest": "补给箱",
   "icons.item.chest_quantity_remnant": "宝箱数量残骸"
+,
+  "icons.item.self": "自身",
+  "icons.item.player": "其他玩家",
+  "icons.item.leader": "队长",
+  "icons.item.npc": "非玩家角色（NPC）",
+  "icons.item.special_npc": "特殊 NPC",
+  "icons.item.strongbox": "保险箱",
+  "icons.item.magic_chests": "魔法宝箱",
+  "icons.item.rare_chests": "稀有宝箱",
+  "icons.item.other_chests": "其他宝箱",
+  "icons.item.rune": "符文",
+  "icons.item.shrine": "神龛",
+  "icons.item.friendly": "友方单位",
+  "icons.item.normal_monster": "普通怪物",
+  "icons.item.magic_monster": "魔法怪物",
+  "icons.item.rare_monster": "稀有怪物",
+  "icons.item.unique_monster": "传奇怪物",
+  "icons.item.pinnacle_boss_not_attackable": "暂不可攻击的终极首领",
+  "icons.item.hidden_monster": "隐藏怪物",
+  "icons.item.yellow_bestiary_monster": "黄色野兽（野兽园）",
+  "icons.item.red_bestiary_monster": "红色野兽（野兽园）",
+  "icons.item.stairs": "楼梯／台阶"
+
 }
