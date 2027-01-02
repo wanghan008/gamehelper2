@@ -63,6 +63,8 @@ public static class PerformanceProfiler
                     if (ImGui.MenuItem("Reset"))
                     {
                         ProfileData.Clear();
+                        CurrentFrameNs.Clear();
+                        CurrentFrameCounts.Clear();
                     }
                     ImGui.Checkbox("Current Frame Only", ref showCurrentFrameOnly);
                     ImGui.EndMenuBar();
@@ -95,7 +97,7 @@ public static class PerformanceProfiler
                             avgPerCallNs = pd.AverageTicks * NsPerTick;
                             avgPerFrameNs = pd.AverageFrameNs;
                         }
-                        tempRows.Add(new ProfileRow(key, count, avgPerCallNs, avgPerFrameNs));
+                        tempRows.Add(new ProfileRow(key, count, avgPerCallNs, avgPerFrameNs, pd.MaxTicks * NsPerTick));
                     }
                     cachedRows = tempRows;
                 }
@@ -107,6 +109,7 @@ public static class PerformanceProfiler
                     ImGui.TableSetupColumn("Name");
                     ImGui.TableSetupColumn("Avg (Call)");
                     ImGui.TableSetupColumn("Avg (Frame)", ImGuiTableColumnFlags.DefaultSort);
+                    ImGui.TableSetupColumn("Max (Call)");
                     
                     ImGui.TableSetupScrollFreeze(0, 1);
                     ImGui.TableHeadersRow();
@@ -125,6 +128,7 @@ public static class PerformanceProfiler
                             1 => ascending ? cachedRows.OrderBy(r => r.Name).ToList() : cachedRows.OrderByDescending(r => r.Name).ToList(), // Name
                             2 => ascending ? cachedRows.OrderBy(r => r.AvgPerCallNs).ToList() : cachedRows.OrderByDescending(r => r.AvgPerCallNs).ToList(), // Avg (Call)
                             3 => ascending ? cachedRows.OrderBy(r => r.AvgPerFrameNs).ToList() : cachedRows.OrderByDescending(r => r.AvgPerFrameNs).ToList(), // Avg (Frame)
+                            4 => ascending ? cachedRows.OrderBy(r => r.MaxCallNs).ToList() : cachedRows.OrderByDescending(r => r.MaxCallNs).ToList(), // Max (Call)
                             _ => cachedRows.OrderByDescending(r => r.AvgPerFrameNs).ToList()
                         };
                     }
@@ -143,6 +147,9 @@ public static class PerformanceProfiler
                             
                         ImGui.TableNextColumn();
                         ImGui.Text(FormatTime(row.AvgPerFrameNs));
+
+                        ImGui.TableNextColumn();
+                        ImGui.Text(FormatTime(row.MaxCallNs));
                     }
 
                     ImGui.EndTable();
@@ -205,6 +212,8 @@ internal class ProfileData
     private const int WindowSize = 100;
     private int totalCount;
     private long sumTicks;
+    private long maxTicks;
+    public double MaxTicks => Interlocked.Read(ref maxTicks);
     private double sumFrameNs;
     private readonly ConcurrentQueue<long> recentTicks = new();
     private readonly ConcurrentQueue<double> recentFrameNs = new();
@@ -216,6 +225,11 @@ internal class ProfileData
     public void AddSample(long ticks)
     {
         Interlocked.Increment(ref totalCount);
+        long currentMax;
+        while (ticks > (currentMax = Interlocked.Read(ref maxTicks)) &&
+               Interlocked.CompareExchange(ref maxTicks, ticks, currentMax) != currentMax)
+        {
+        }
         recentTicks.Enqueue(ticks);
         Interlocked.Add(ref sumTicks, ticks);
         while (recentTicks.Count > WindowSize)
@@ -256,12 +270,13 @@ internal class ProfileData
     }
 }
 
-internal class ProfileRow(string name, int count, double avgPerCallNs, double avgPerFrameNs)
+internal class ProfileRow(string name, int count, double avgPerCallNs, double avgPerFrameNs, double maxCallNs)
 {
     public string Name { get; } = name;
     public int Count { get; } = count;
     public double AvgPerCallNs { get; } = avgPerCallNs;
     public double AvgPerFrameNs { get; } = avgPerFrameNs;
+    public double MaxCallNs { get; } = maxCallNs;
 }
 
 internal class ProfileDisposable(
